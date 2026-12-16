@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หุ่นยนต์เดลิเวอร์รี่ (Delivery Robot) ม.1–3 • ครั้งที่ 15 ปี 2569</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .canvas-grid-bg {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        @keyframes pulse-fast {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .animate-pulse-fast { animation: pulse-fast 0.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- Top Navigation Bar (White & Red Robotics Theme) -->
+    <header class="bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white border-b border-red-800 px-3 sm:px-4 py-2 flex items-center justify-between shrink-0 z-20 shadow-md">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-white text-red-600 flex items-center justify-center shadow-md font-bold shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-bold text-sm sm:text-base md:text-lg text-white tracking-tight">หุ่นยนต์เดลิเวอร์รี่ (Delivery Robot) ม.1–3</h1>
+                    <span class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-bold bg-white text-red-700 rounded-full shadow-sm">ครั้งที่ 15 ปี 2569</span>
+                </div>
+                <p class="text-[11px] text-red-100 hidden md:block">รางสไลด์แขนกลเลื่อนซ้าย-ขวา + ถาดหมุนคัดแยกเรียงตามสีอัตโนมัติ (Rotary Color Carousel 6 ช่อง)</p>
+            </div>
+        </div>
+
+        <!-- Timer & Live Score Pill -->
+        <div class="flex items-center gap-2.5 sm:gap-3 bg-white text-slate-800 border border-red-200 px-3 py-1.5 rounded-xl shadow-sm">
+            <div class="flex items-center gap-1.5">
+                <span id="statusIndicator" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span id="statusText" class="text-xs font-semibold text-slate-700 hidden sm:inline">พร้อมแข่งขัน</span>
+            </div>
+            <div class="h-4 w-[1px] bg-slate-200 hidden sm:block"></div>
+            <div class="flex items-baseline gap-1 font-mono">
+                <span class="text-[11px] text-slate-500 font-sans">เวลา:</span>
+                <span id="timerDisplay" class="text-base sm:text-lg font-bold text-red-600">03:00.0</span>
+            </div>
+            <div class="h-4 w-[1px] bg-slate-200"></div>
+            <div class="flex items-baseline gap-1">
+                <span class="text-[11px] text-slate-500">คะแนน:</span>
+                <span id="headerScoreDisplay" class="text-base sm:text-lg font-bold text-red-700">0</span>
+                <span class="text-[11px] text-slate-400">/100</span>
+            </div>
+        </div>
+
+        <!-- Quick Rules Button -->
+        <div class="flex items-center gap-2">
+            <button onclick="openRulesModal()" class="px-3 py-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 text-white rounded-lg border border-white/30 transition flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="hidden md:inline">กติกา ม.1–3</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- TOP COMMAND BAR: All Command Buttons Arranged Horizontally Across the Top of the Window -->
+    <section id="topCommandBar" class="bg-white border-b border-slate-200 px-3 py-2 shrink-0 z-10 shadow-sm">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <span class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-lg shrink-0 flex items-center gap-1">
+                <span>🧩</span> บล็อกคำสั่ง:
+            </span>
+
+            <!-- Movement Commands -->
+            <button onclick="addCommand('grid_move', {cells: 1, speed: 70})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-300 text-slate-700 rounded-lg text-xs font-medium transition">
+                <span>🛣️</span> <span>เดินตามช่อง</span>
+            </button>
+            <button onclick="addCommand('forward_cells', {cells: 1, speed: 65})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-300 text-slate-700 rounded-lg text-xs font-medium transition">
+                <span>⬆️</span> <span>เดินหน้า</span>
+            </button>
+            <button onclick="addCommand('backward_cells', {cells: 1, speed: 60})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-300 text-slate-700 rounded-lg text-xs font-medium transition">
+                <span>⬇️</span> <span>ถอยหลัง</span>
+            </button>
+            <button onclick="addCommand('turn_left', {deg: 90})" class="shrink-0 px-2.5 py-1.5 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-300 text-slate-700 rounded-lg text-xs font-medium transition" title="เลี้ยวซ้าย 90°">
+                ↪️ ซ้าย 90°
+            </button>
+            <button onclick="addCommand('turn_right', {deg: 90})" class="shrink-0 px-2.5 py-1.5 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-300 text-slate-700 rounded-lg text-xs font-medium transition" title="เลี้ยวขวา 90°">
+                ↩️ ขวา 90°
+            </button>
+            <button onclick="addCommand('turn_180', {deg: 180})" class="shrink-0 px-2.5 py-1.5 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-300 text-slate-700 rounded-lg text-xs font-medium transition" title="กลับหลังหัน 180°">
+                🔄 กลับ 180°
+            </button>
+
+            <div class="h-5 w-[1px] bg-slate-200 shrink-0 mx-0.5"></div>
+
+            <!-- Lift & Gripper Commands -->
+            <button onclick="addCommand('lift', {height: 50})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 rounded-lg text-xs font-medium transition">
+                <span>🏗️</span> <span>ยกแขน (50/100/150)</span>
+            </button>
+            <button onclick="addCommand('slide_arm', {offset: -60})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 rounded-lg text-xs font-semibold transition" title="เลื่อนรางสไลด์แขนกลซ้าย (-60) / กลาง (0) / ขวา (+60)">
+                <span>↔️</span> <span>เลื่อนแขนซ้าย/ขวา</span>
+            </button>
+            <button onclick="addCommand('open_gripper', {})" class="shrink-0 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg transition">
+                🖐️ อ้ามือคีบ
+            </button>
+            <button onclick="addCommand('grab', {})" class="shrink-0 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold rounded-lg transition">
+                🤏 คีบกระป๋อง
+            </button>
+            <button onclick="addCommand('release', {})" class="shrink-0 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold rounded-lg transition">
+                👐 วางกระป๋อง
+            </button>
+
+            <div class="h-5 w-[1px] bg-slate-200 shrink-0 mx-0.5"></div>
+
+            <!-- Internal Cargo Storage & Batch Mission Commands -->
+            <button onclick="addCommand('store_cargo', {})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 rounded-lg text-xs font-semibold transition">
+                <span>🎡</span> <span>หมุนถาดเก็บเรียงสี</span>
+            </button>
+            <button onclick="addCommand('retrieve_cargo', {colorFilter: 'any'})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 rounded-lg text-xs font-semibold transition">
+                <span>📤</span> <span>หมุนถาดหยิบออก</span>
+            </button>
+            <button onclick="addCommand('fn_sort_by_color', {})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-lg text-xs font-semibold shadow-sm transition" title="ฟังก์ชั่นย่อย: ตรวจสอบสีที่คีบแล้วแยกส่งตามสีหรือเก็บลงถาด">
+                <span>🧩</span> <span>fn: แยกสีอัตโนมัติ (เขียว/เหลือง/แดง)</span>
+            </button>
+            <button onclick="addCommand('fn_deliver_color', {color: 'green'})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+                <span>🟢</span> <span>fn: ส่งสีเขียว (50)</span>
+            </button>
+            <button onclick="addCommand('fn_deliver_color', {color: 'yellow'})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+                <span>🟡</span> <span>fn: ส่งสีเหลือง (100)</span>
+            </button>
+            <button onclick="addCommand('fn_deliver_color', {color: 'red'})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+                <span>🔴</span> <span>fn: ส่งสีแดง (150)</span>
+            </button>
+            <button onclick="addCommand('sort_red_or_store', {})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+                <span>🤖</span> <span>fn: ถ้าแดงส่ง/อื่นเก็บ</span>
+            </button>
+            <button onclick="addCommand('deliver_all_cargo', {})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+                <span>🚚</span> <span>fn: ส่งในถาดครบทุกสี</span>
+            </button>
+            <button onclick="addCommand('cp_and_return_start', {})" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+                <span>🏁</span> <span>fn: ผ่าน CP & กลับ START</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Main 3-Column Workspace -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- LEFT / CENTER-MAIN PANEL: Interactive Field & Controls -->
+        <main class="flex-1 flex flex-col bg-slate-100 relative overflow-hidden order-1">
+            <!-- Simulation Controls Toolbar -->
+            <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-10 shadow-sm">
+                <!-- Playback Controls -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button id="btnRun" onclick="startSimulation()" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                        เริ่ม / รันคำสั่ง
+                    </button>
+                    <button id="btnPause" onclick="pauseSimulation()" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-semibold rounded-lg flex items-center gap-1 transition">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+                        หยุดชั่วคราว
+                    </button>
+                    <button onclick="stepSimulation()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium rounded-lg border border-slate-300 transition" title="รันทีละคำสั่ง">
+                        ⏭️ ทีละขั้น
+                    </button>
+                    <button onclick="triggerRetry('ผู้เข้าแข่งขันกดปุ่ม Retry กลับจุด START')" class="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-300 text-orange-700 text-xs font-semibold rounded-lg transition" title="กลับจุด START โดยเวลาไม่หยุด">
+                        🔄 Retry
+                    </button>
+                    <button onclick="resetFullMatch()" class="px-2.5 py-1.5 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-300 text-slate-700 text-xs font-medium rounded-lg border border-slate-300 transition">
+                        ⏹️ รีเซ็ตสนาม
+                    </button>
+                </div>
+
+                <!-- Speed, View & Randomize Controls -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 text-[11px]">
+                        <span class="px-1.5 text-slate-500 font-medium">ความเร็ว:</span>
+                        <button onclick="setSimSpeed(1)" id="spd1" class="px-2 py-1 rounded bg-red-600 text-white font-semibold shadow-sm">1x</button>
+                        <button onclick="setSimSpeed(2)" id="spd2" class="px-2 py-1 rounded text-slate-600 hover:text-slate-900 font-medium">2x</button>
+                        <button onclick="setSimSpeed(3)" id="spd3" class="px-2 py-1 rounded text-slate-600 hover:text-slate-900 font-medium">3x</button>
+                    </div>
+
+                    <button id="btnViewMode" onclick="toggleViewMode()" class="px-2.5 py-1.5 bg-white hover:bg-slate-50 text-red-700 text-xs font-semibold rounded-lg border border-slate-300 transition flex items-center gap-1 shadow-sm">
+                        <span>📐 2.5D Isometric</span>
+                    </button>
+
+                    <button onclick="randomizeCans()" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg border border-red-200 transition" title="สุ่มสลับสีกระป๋องบนแท่นวางทั้ง 6 หลุม">
+                        🎲 สุ่มสีกระป๋อง
+                    </button>
+                </div>
+            </div>
+
+            <!-- Violation Alert Banner -->
+            <div id="violationBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-30 bg-red-600/95 backdrop-blur border-2 border-white text-white px-5 py-2.5 rounded-xl shadow-2xl flex items-center gap-3 animate-bounce">
+                <span class="text-xl">🚨</span>
+                <div>
+                    <div id="violationTitle" class="font-bold text-sm">บังคับ RETRY! ผิดกติกาการแข่งขัน</div>
+                    <div id="violationDesc" class="text-xs text-red-100">หุ่นยนต์สัมผัสเส้นสีดำนานเกิน 3 วินาที ระบบนำหุ่นกลับจุด START (เวลาเดินต่อเนื่อง)</div>
+                </div>
+            </div>
+
+            <!-- Line Touch Warning Pill -->
+            <div id="lineWarningPill" class="hidden absolute top-14 right-4 z-20 bg-amber-400 text-slate-950 font-bold px-3.5 py-1.5 rounded-full text-xs shadow-lg border border-amber-600 flex items-center gap-2 animate-pulse-fast">
+                <span>⚠️ ทับเส้นดำ:</span>
+                <span id="lineTouchTimerText" class="font-mono text-sm">0.0s / 3.0s</span>
+            </div>
+
+            <!-- Interactive Canvas Container -->
+            <div id="canvasWrapper" class="flex-1 relative canvas-grid-bg flex items-center justify-center overflow-hidden p-2.5">
+                <canvas id="simCanvas" class="rounded-xl shadow-lg border border-slate-300 bg-white cursor-grab active:cursor-grabbing"></canvas>
+
+                <!-- Bottom-left Field Legend -->
+                <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-200 px-3 py-1.5 rounded-lg text-[11px] text-slate-700 shadow-sm flex flex-wrap items-center gap-2.5 pointer-events-none">
+                    <span class="flex items-center gap-1 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-red-600 inline-block"></span> START</span>
+                    <span class="flex items-center gap-1 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-yellow-600 inline-block"></span> CP (10 คะแนน)</span>
+                    <span class="flex items-center gap-1 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-slate-400 inline-block"></span> แท่นวาง (50 มม.)</span>
+                    <span class="flex items-center gap-1 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> แท่นเก็บ (50/100/150 มม.)</span>
+                    <span class="text-slate-500 hidden sm:inline">| 💡 ลากย้ายสลับกระป๋องบนสนามได้</span>
+                </div>
+
+                <!-- Zoom Controls -->
+                <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-white/95 border border-slate-200 p-1 rounded-lg shadow-sm">
+                    <button onclick="adjustZoom(-0.1)" class="w-7 h-7 flex items-center justify-center rounded hover:bg-slate-100 text-slate-700 font-bold">-</button>
+                    <span id="zoomLabel" class="text-[11px] font-mono px-1.5 text-slate-700 font-semibold">100%</span>
+                    <button onclick="adjustZoom(0.1)" class="w-7 h-7 flex items-center justify-center rounded hover:bg-slate-100 text-slate-700 font-bold">+</button>
+                    <button onclick="resetView()" class="px-2 h-7 text-[11px] rounded hover:bg-red-50 text-red-600 font-semibold">พอดีจอ</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT COLUMN 1: Command Sequence & Code Editor -->
+        <aside class="w-full lg:w-[370px] xl:w-[400px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col shrink-0 h-[36vh] lg:h-full z-10 shadow-sm order-2">
+            <!-- Mode Tabs & Preset Selector -->
+            <div class="p-2.5 border-b border-slate-200 flex flex-col gap-2 bg-slate-50">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex bg-slate-200/80 p-1 rounded-lg border border-slate-300/60 flex-1">
+                        <button id="tabBlocks" onclick="switchEditorMode('blocks')" class="flex-1 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white shadow-sm transition">
+                            🧩 ลำดับบล็อกคำสั่ง
+                        </button>
+                        <button id="tabCode" onclick="switchEditorMode('code')" class="flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
+                            💻 โค้ดข้อความ
+                        </button>
+                    </div>
+                    <button onclick="clearCommands()" title="ล้างคำสั่งทั้งหมด" class="p-2 text-xs bg-white hover:bg-red-50 hover:text-red-600 text-slate-500 rounded-lg border border-slate-300 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                </div>
+
+                <!-- Presets Bar -->
+                <div class="flex items-center gap-1.5">
+                    <select id="presetSelect" class="flex-1 bg-white border border-slate-300 text-slate-800 text-xs font-medium rounded-lg px-2 py-1.5 focus:outline-none focus:border-red-500 truncate">
+                        <option value="demo_step_by_step_6_cans">🧩 ตัวอย่าง 1 (ทีละคำสั่ง + ฟังก์ชั่นแยกสี): เก็บ 6 กระป๋อง 3 จุด → เรียก fn ส่งแต่ละสี (100 คะแนน)</option>
+                        <option value="demo_color_branch_test">🎨 ตัวอย่าง 2: ทดสอบฟังก์ชั่นแยกสีอัตโนมัติ (เขียว/เหลือง/แดง) ทีละใบ</option>
+                        <option value="demo_red_sort">🔴 ตัวอย่าง 3: ฟังก์ชั่นถ้าสีแดงส่งทันที / สีอื่นเก็บใส่ถาดหมุน</option>
+                    </select>
+                    <button onclick="loadSelectedPreset()" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg shadow-sm transition shrink-0">
+                        โหลดตัวอย่าง
+                    </button>
+                </div>
+            </div>
+
+            <!-- Block List Container -->
+            <div id="blockListContainer" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 bg-slate-50/70">
+                <!-- Injected by JS -->
+            </div>
+
+            <!-- Text Script Container -->
+            <div id="codeEditorContainer" class="hidden flex-1 flex flex-col p-2.5 bg-slate-50">
+                <div class="flex justify-between items-center mb-1.5 text-[11px] text-slate-600 font-medium">
+                    <span>แก้ไขคำสั่งภาษาไทย (1 บรรทัด = 1 คำสั่ง)</span>
+                    <button onclick="applyCodeToBlocks()" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold shadow-sm">ซิงค์ไปบล็อก</button>
+                </div>
+                <textarea id="codeTextarea" spellcheck="false" class="flex-1 w-full bg-white border border-slate-300 rounded-lg p-2.5 font-mono text-xs text-slate-800 focus:outline-none focus:border-red-500 leading-relaxed resize-none shadow-inner"></textarea>
+                <div id="codeParseError" class="text-[11px] text-red-600 font-medium mt-1 hidden"></div>
+            </div>
+        </aside>
+
+        <!-- RIGHT COLUMN 2: Robot Monitor, Cargo Bay (6 Slots), Scoreboard & Logs -->
+        <aside class="w-full lg:w-[330px] xl:w-[355px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col shrink-0 h-[34vh] lg:h-full overflow-y-auto shadow-sm order-3">
+            
+            <!-- Robot Telemetry, Gripper & Rotary Color Turntable (6 Slots) -->
+            <div class="p-3 border-b border-slate-200">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-red-700 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-red-600"></span> สถานะหุ่น & ถาดหมุนเรียงสี
+                    </h2>
+                    <span id="robotPosText" class="text-[11px] font-mono text-slate-500 font-semibold">X:150 Y:1050 (เหนือ)</span>
+                </div>
+
+                <!-- Internal Rotary Color Turntable Carousel (Max 6 Cans Sorted by Color) -->
+                <div class="bg-red-50/60 border border-red-200 rounded-lg p-2.5 mb-2">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[11px] font-bold text-red-800 flex items-center gap-1">
+                            <span>🎡</span> ถาดหมุนเรียงตามสี (Rotary Carousel)
+                        </span>
+                        <span id="cargoCountBadge" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-red-700 border border-red-200">0 / 6 ใบ</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5" id="cargoSlotsUI">
+                        <!-- 6 Color-Indexed Turntable Slots injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Front Color Sensor & Gripper Status -->
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 mb-2 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div id="colorSensorDot" class="w-6 h-6 rounded-full bg-slate-200 border-2 border-slate-300 shadow-inner transition-all"></div>
+                        <div>
+                            <div class="text-[10px] text-slate-500 font-medium">เซนเซอร์สีหน้ามือคีบ (Color Sensor)</div>
+                            <div id="colorSensorText" class="text-xs font-bold text-slate-700">ไม่มีวัตถุหน้ามือคีบ</div>
+                        </div>
+                    </div>
+                    <span id="colorTargetHeightBadge" class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-mono text-[10px] font-bold">เป้า: - มม.</span>
+                </div>
+
+                <!-- 5-Channel Line Sensor Bar -->
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 mb-2">
+                    <div class="flex justify-between items-center text-[10px] text-slate-600 font-medium mb-1.5">
+                        <span>เซนเซอร์ตรวจจับเส้นดำ (5 ดวง)</span>
+                        <span id="sensorBinaryText" class="font-mono font-bold text-red-600">00000</span>
+                    </div>
+                    <div class="flex justify-around items-center px-2">
+                        <div id="sen0" class="w-4 h-4 rounded-full bg-slate-200 border-2 border-slate-300 transition-all"></div>
+                        <div id="sen1" class="w-4 h-4 rounded-full bg-slate-200 border-2 border-slate-300 transition-all"></div>
+                        <div id="sen2" class="w-4 h-4 rounded-full bg-slate-200 border-2 border-slate-300 transition-all"></div>
+                        <div id="sen3" class="w-4 h-4 rounded-full bg-slate-200 border-2 border-slate-300 transition-all"></div>
+                        <div id="sen4" class="w-4 h-4 rounded-full bg-slate-200 border-2 border-slate-300 transition-all"></div>
+                    </div>
+                </div>
+
+                <!-- Lift, Slide Arm & Gripper Telemetry -->
+                <div class="grid grid-cols-4 gap-1.5 text-center">
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5">
+                        <div class="text-[10px] text-slate-500 font-medium">ระดับยก</div>
+                        <div id="liftHeightText" class="text-[11px] font-bold text-red-600 font-mono mt-0.5">50 มม.</div>
+                    </div>
+                    <div class="bg-purple-50/70 border border-purple-200 rounded-lg p-1.5">
+                        <div class="text-[10px] text-purple-700 font-medium">สไลด์แขน</div>
+                        <div id="armSlideText" class="text-[11px] font-bold text-purple-800 font-mono mt-0.5">0 มม.</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5">
+                        <div class="text-[10px] text-slate-500 font-medium">มือคีบ</div>
+                        <div id="gripperStateText" class="text-[11px] font-bold text-slate-800 mt-0.5">อ้า (ว่าง)</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5">
+                        <div class="text-[10px] text-slate-500 font-medium">พื้นผิว</div>
+                        <div id="surfaceStateText" class="text-[11px] font-bold text-slate-700 mt-0.5">พื้นขาว</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Scoreboard (100 Points Breakdown) -->
+            <div class="p-3 border-b border-slate-200">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-red-700 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-red-600"></span> ตารางคิดคะแนนสด (เต็ม 100)
+                    </h2>
+                    <span id="medalBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">ยังไม่ถึงเกณฑ์เหรียญ</span>
+                </div>
+
+                <div class="space-y-1.5 text-xs">
+                    <!-- 1. Checkpoints -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-slate-700 font-semibold">1. ผ่านจุด Checkpoint (จุดละ 10)</span>
+                            <span id="scoreCpText" class="font-mono font-bold text-amber-600">0 / 20</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <span id="cpBadge0" class="flex-1 text-center py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-500 font-medium">CP 1: รอผ่าน</span>
+                            <span id="cpBadge1" class="flex-1 text-center py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-500 font-medium">CP 2: รอผ่าน</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Delivery Cans -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-slate-700 font-semibold">2. ส่งกระป๋องตรงสีแท่น (ชิ้นละ 10)</span>
+                            <span id="scoreCansText" class="font-mono font-bold text-emerald-600">0 / 60</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded px-1.5 py-1 flex justify-between items-center">
+                                <span class="text-emerald-700 font-semibold">เขียว(50)</span>
+                                <span id="canScoreGreen" class="font-mono font-bold text-emerald-900">0/2</span>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded px-1.5 py-1 flex justify-between items-center">
+                                <span class="text-amber-700 font-semibold">เหลือง(100)</span>
+                                <span id="canScoreYellow" class="font-mono font-bold text-amber-900">0/2</span>
+                            </div>
+                            <div class="bg-red-50 border border-red-200 rounded px-1.5 py-1 flex justify-between items-center">
+                                <span class="text-red-700 font-semibold">แดง(150)</span>
+                                <span id="canScoreRed" class="font-mono font-bold text-red-900">0/2</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Return to START -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 flex justify-between items-center">
+                        <div>
+                            <div class="text-slate-700 font-semibold">3. กลับถึงจุด START และหยุดนิ่ง</div>
+                            <div class="text-[10px] text-slate-500">ทำภารกิจครบและหยุดนิ่งในกรอบ START</div>
+                        </div>
+                        <span id="scoreStartText" class="font-mono font-bold text-red-600">0 / 20</span>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                        <div class="bg-slate-100 border border-slate-200 rounded p-1">
+                            <span class="text-slate-500 block">Retry</span>
+                            <span id="retryCountText" class="font-mono font-bold text-orange-600">0 ครั้ง</span>
+                        </div>
+                        <div class="bg-slate-100 border border-slate-200 rounded p-1">
+                            <span class="text-slate-500 block">กระป๋องตกพื้น</span>
+                            <span id="droppedCountText" class="font-mono font-bold text-red-600">0 ชิ้น</span>
+                        </div>
+                        <div class="bg-slate-100 border border-slate-200 rounded p-1">
+                            <span class="text-slate-500 block">เวลาที่ใช้</span>
+                            <span id="elapsedTimeText" class="font-mono font-bold text-slate-800">0.0 วิ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Execution Log -->
+            <div class="flex-1 flex flex-col p-3 min-h-[130px]">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">บันทึกการทำงาน (System Log)</h2>
+                    <button onclick="clearLogs()" class="text-[10px] text-red-600 hover:underline font-medium">ล้างบันทึก</button>
+                </div>
+                <div id="logContainer" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-[11px] overflow-y-auto space-y-1 text-slate-700">
+                    <div class="text-red-700 font-semibold">[ระบบ] โหลดสนามแข่งขันหุ่นยนต์เดลิเวอร์รี่ ม.1–3 เรียบร้อย</div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="p-4 bg-red-600 text-white rounded-t-2xl flex justify-between items-center">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <span>📋</span> สรุปกติกาการแข่งขันหุ่นยนต์เดลิเวอร์รี่ ม.1–3 (ครั้งที่ 15 ปี 2569)
+                </h3>
+                <button onclick="closeRulesModal()" class="text-white/80 hover:text-white p-1 font-bold">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto text-xs text-slate-700 space-y-3 leading-relaxed">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="font-bold text-red-700 mb-1">1. ข้อมูลสนามและข้อกำหนดหุ่นยนต์</div>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>ขนาดสนาม <strong>2,400 × 1,200 มม.</strong> แบ่งตาราง 8×4 ช่อง (ช่องละ 300×300 มม.) พื้นสีขาว เส้นขอบสีดำกว้าง 20 มม.</li>
+                        <li>ขนาดหุ่นยนต์ไม่เกิน <strong>250 × 250 มม.</strong> สูงไม่เกิน 300 มม. สามารถมีกลไกมือคีบและช่องเก็บวัตถุบนตัวหุ่นยนต์ได้ภายในขนาดที่กำหนด</li>
+                        <li>เวลาแข่งขันรอบละ <strong>3 นาที</strong> แข่ง 2 ครั้ง คัดคะแนนครั้งที่ดีที่สุด</li>
+                    </ul>
+                </div>
+                <div class="bg-red-50/70 p-3 rounded-xl border border-red-200">
+                    <div class="font-bold text-red-700 mb-1">2. กติกาการทำผิดและบังคับ Retry (เวลาเดินต่อเนื่อง)</div>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>ห้ามคร่อมเส้นสีดำ:</strong> หุ่นยนต์ต้องวิ่งภายในช่องทางสีขาว ห้ามสัมผัสเส้นสีดำนานเกิน <strong>3 วินาที</strong> หรือวิ่งคร่อมเส้นดำ หากฝ่าฝืนกรรมการบังคับ Retry กลับจุด START ทันที</li>
+                        <li><strong>ห้ามออกนอกสนาม:</strong> หากหุ่นหลุดสนาม บังคับ Retry (เวลาเดินต่อเนื่อง)</li>
+                        <li><strong>กระป๋องตกหล่น:</strong> หากวางผิดแท่นหรือยกแขนกลไม่ตรงความสูง กระป๋องจะตกพื้นสนามและกลายเป็นอุปสรรคเพิ่มเติม</li>
+                    </ul>
+                </div>
+                <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
+                    <div class="font-bold text-emerald-800 mb-1">3. เกณฑ์การให้คะแนนเต็ม 100 คะแนน</div>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>จุด Checkpoint (20 คะแนน):</strong> วิ่งทับสติ๊กเกอร์วงกลมสีเหลือง จุดละ 10 คะแนน × 2 จุด</li>
+                        <li><strong>รับส่งวัตถุตรงสี (60 คะแนน):</strong> คีบกระป๋อง 3 สี (เขียว/เหลือง/แดง อย่างละ 2 ชิ้น) วางบนแท่นเก็บวัตถุสีเดียวกัน (สูง 50 / 100 / 150 มม.) ชิ้นละ 10 คะแนน × 6 ชิ้น</li>
+                        <li><strong>กลับเข้าจุด START (20 คะแนน):</strong> ทำภารกิจครบและกลับเข้าหยุดนิ่งโดยมีส่วนใดส่วนหนึ่งอยู่ในจุด START</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="p-3 border-t border-slate-200 flex justify-end bg-slate-50 rounded-b-2xl">
+                <button onclick="closeRulesModal()" class="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg shadow-sm">เข้าใจแล้ว</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * DELIVERY ROBOT SIMULATOR (GRADE 7-9 / ม.1-3) - WHITE & RED THEME
+         * Top Horizontal Command Bar + 6-Slot Internal Cargo Storage Bay
+         * Default Mission: Collect All 6 Cans Across 3 Pads First -> Then Deliver by Color
+         * ============================================================================
+         */
+
+        const FIELD_W = 2400; // mm
+        const FIELD_H = 1200; // mm
+        const TILE_SIZE = 300; // mm
+        const COLS = 8;
+        const ROWS = 4;
+        const LINE_W = 20; // mm black border width
+        const MATCH_DURATION = 180.0; // 3 minutes
+        const MAX_CARGO_CAPACITY = 6; // Can hold all 6 cans at once!
+
+        const COLORS = {
+            green:  { fill: '#10b981', dark: '#047857', light: '#6ee7b7', name: 'สีเขียว', height: 50, pedestalId: 'ped_green' },
+            yellow: { fill: '#facc15', dark: '#ca8a04', light: '#fef08a', name: 'สีเหลือง', height: 100, pedestalId: 'ped_yellow' },
+            red:    { fill: '#dc2626', dark: '#991b1b', light: '#fca5a5', name: 'สีแดง', height: 150, pedestalId: 'ped_red' }
+        };
+
+        // 8x4 Grid Black Border Topology (ตรงตามภาพสนามต้นแบบ image_582dcd.png ทุกเส้น)
+        const CELL_BORDERS = [
+            // Row 0 (Top: y = 0..300)
+            [
+                { t: true,  r: false, b: false, l: true  }, // (0,0)
+                { t: true,  r: false, b: true,  l: false }, // (1,0)
+                { t: true,  r: true,  b: false, l: false }, // (2,0)
+                { t: true,  r: false, b: false, l: true  }, // (3,0)
+                { t: false, r: false, b: true,  l: false }, // (4,0) - Speed Bump (ลูกระนาด ไม่มีเส้นบน มีเส้นล่าง)
+                { t: true,  r: true,  b: false, l: false }, // (5,0)
+                { t: true,  r: false, b: false, l: true  }, // (6,0)
+                { t: true,  r: true,  b: true,  l: false }  // (7,0) - Green Pedestal (50mm)
+            ],
+            // Row 1 (y = 300..600)
+            [
+                { t: false, r: true,  b: false, l: true  }, // (0,1)
+                { t: true,  r: false, b: false, l: true  }, // (1,1)
+                { t: false, r: true,  b: false, l: false }, // (2,1) - เปิดเชื่อมต่อสะพาน (2,2)
+                { t: false, r: true,  b: false, l: true  }, // (3,1) - Pick-up Pad 2 (เปิดเชื่อมต่อสะพาน 3,2)
+                { t: true,  r: true,  b: true,  l: true  }, // (4,1) - กล่องสี่เหลี่ยมเส้นทึบปิดทั้ง 4 ด้าน
+                { t: false, r: false, b: false, l: true  }, // (5,1)
+                { t: false, r: false, b: true,  l: false }, // (6,1)
+                { t: true,  r: true,  b: true,  l: false }  // (7,1) - Pick-up Pad 3 (เติมเส้นขอบล่างกั้นกับช่อง 7,2)
+            ],
+            // Row 2 (y = 600..900)
+            [
+                { t: false, r: true,  b: false, l: true  }, // (0,2)
+                { t: false, r: false, b: false, l: true  }, // (1,2)
+                { t: false, r: false, b: true,  l: false }, // (2,2) - Bridge Ramp Up
+                { t: false, r: false, b: true,  l: false }, // (3,2) - Bridge Flat 50mm
+                { t: true,  r: false, b: true,  l: false }, // (4,2) - Bridge Ramp Down
+                { t: false, r: false, b: false, l: false }, // (5,2)
+                { t: true,  r: false, b: false, l: false }, // (6,2)
+                { t: true,  r: true,  b: false, l: false }  // (7,2) - เติมเส้นขอบบนกั้นใต้แท่นวาง 3
+            ],
+            // Row 3 (Bottom: y = 900..1200)
+            [
+                { t: false, r: true,  b: true,  l: true  }, // (0,3) - START ZONE
+                { t: false, r: false, b: true,  l: true  }, // (1,3) - Red Pedestal (150mm)
+                { t: true,  r: false, b: true,  l: false }, // (2,3) - Pick-up Pad 1
+                { t: true,  r: false, b: true,  l: false }, // (3,3)
+                { t: false, r: false, b: true,  l: false }, // (4,3) - Checkpoint 1
+                { t: false, r: true,  b: true,  l: false }, // (5,3)
+                { t: false, r: true,  b: true,  l: true  }, // (6,3) - Checkpoint 2
+                { t: false, r: true,  b: true,  l: true  }  // (7,3) - Yellow Pedestal (100mm)
+            ]
+        ];
+
+        const FIELD_FEATURES = {
+            startZone: { x: 0, y: 900, w: 300, h: 300 },
+            checkpoints: [
+                { id: 0, x: 4 * 300 + 150, y: 3 * 300 + 150, r: 25, visited: false }, // (4,3)
+                { id: 1, x: 6 * 300 + 150, y: 3 * 300 + 150, r: 25, visited: false }  // (6,3)
+            ],
+            speedBump: { x: 4 * 300, y: 0, w: 300, h: 300, bars: 7 }, // (4,0)
+            bridge: {
+                x: 2 * 300, y: 2 * 300, w: 900, h: 300,
+                rampUpX: 600, flatX: 900, rampDownX: 1200, endX: 1500,
+                height: 50
+            },
+            pickupPads: [
+                {
+                    id: 'pad_1', label: 'แท่นวาง 1',
+                    x: 2 * 300, y: 3 * 300, w: 100, h: 300, height: 50,
+                    slots: [
+                        { x: 2 * 300 + 50, y: 3 * 300 + 90 },  // Slot 0: Top hole of Pad 1
+                        { x: 2 * 300 + 50, y: 3 * 300 + 210 }  // Slot 1: Bottom hole of Pad 1
+                    ]
+                },
+                {
+                    id: 'pad_2', label: 'แท่นวาง 2',
+                    x: 3 * 300, y: 1 * 300 + 200, w: 300, h: 100, height: 50,
+                    slots: [
+                        { x: 3 * 300 + 90, y: 1 * 300 + 250 },  // Slot 2: Left hole of Pad 2
+                        { x: 3 * 300 + 210, y: 1 * 300 + 250 }  // Slot 3: Right hole of Pad 2
+                    ]
+                },
+                {
+                    id: 'pad_3', label: 'แท่นวาง 3',
+                    x: 7 * 300 + 200, y: 1 * 300, w: 100, h: 300, height: 50,
+                    slots: [
+                        { x: 7 * 300 + 250, y: 1 * 300 + 90 },  // Slot 4: Top hole of Pad 3
+                        { x: 7 * 300 + 250, y: 1 * 300 + 210 }  // Slot 5: Bottom hole of Pad 3
+                    ]
+                }
+            ],
+            pedestals: [
+                { id: 'ped_red', color: 'red', label: 'แดง 150มม.', x: 1 * 300, y: 3 * 300 + 200, w: 300, h: 100, height: 150 },
+                { id: 'ped_green', color: 'green', label: 'เขียว 50มม.', x: 7 * 300 + 200, y: 0, w: 100, h: 300, height: 50 },
+                { id: 'ped_yellow', color: 'yellow', label: 'เหลือง 100มม.', x: 7 * 300, y: 3 * 300 + 200, w: 300, h: 100, height: 100 }
+            ]
+        };
+
+        let state = {
+            running: false,
+            paused: false,
+            simSpeed: 1,
+            view25D: true,
+            zoom: 1.0,
+            panX: 0,
+            panY: 0,
+            timeRemaining: MATCH_DURATION,
+            elapsedTime: 0,
+            retryCount: 0,
+            lineTouchTime: 0,
+            violationCooldown: 0,
+            trail: [],
+            robot: {
+                x: 150,
+                y: 1050,
+                angle: -Math.PI / 2, // Facing North (-90 deg)
+                width: 210,
+                length: 220,
+                liftHeight: 50,
+                armSlideOffset: 0,   // Lateral Sliding Rail (-65mm Left to +65mm Right)
+                turntableAngle: 0,   // Smoothly animated rotary carousel angle (rad)
+                targetTurntableAngle: 0,
+                gripperClosed: false,
+                gripperAnim: 0,      // 0 = Open, 1 = Closed (smooth animation)
+                heldCanId: null,
+                cargoSlots: [null, null, null, null, null, null], // Fixed color-indexed rotary slots: [0,1]=Green, [2,3]=Yellow, [4,5]=Red
+                detectedColor: null,
+                sensors: [false, false, false, false, false],
+                onBridge: false,
+                onBump: false,
+                zElevation: 0
+            },
+            cans: [],
+            commands: [],
+            currentCmdIndex: -1,
+            cmdProgress: 0,
+            cmdStartState: null,
+            activeSubQueue: []
+        };
+
+        // Helper to count occupied slots in the rotary turntable
+        function getCargoCount() {
+            return state.robot.cargoSlots.filter(id => id !== null).length;
+        }
+
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        let lastFrameTime = 0;
+        let draggingCan = null;
+        let isPanning = false;
+        let panStart = { x: 0, y: 0 };
+
+        // ============================================================================
+        // INITIALIZATION, RESET & SAFE PATHFINDING HELPERS
+        // ============================================================================
+        function initCans(randomize = false) {
+            const slots = [];
+            FIELD_FEATURES.pickupPads.forEach(pad => {
+                pad.slots.forEach(s => slots.push({ x: s.x, y: s.y, padId: pad.id }));
+            });
+
+            // Default arrangement: Pad 1 [Green, Red], Pad 2 [Yellow, Red], Pad 3 [Green, Yellow]
+            let colorList = ['green', 'red', 'yellow', 'red', 'green', 'yellow'];
+            if (randomize) {
+                for (let i = colorList.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [colorList[i], colorList[j]] = [colorList[j], colorList[i]];
+                }
+            }
+
+            state.cans = slots.map((slot, idx) => ({
+                id: idx,
+                color: colorList[idx],
+                x: slot.x,
+                y: slot.y,
+                radius: 25,
+                height: 100,
+                z: 50,
+                status: 'pickup', // 'pickup' | 'held' | 'stored' | 'scored' | 'dropped'
+                scoredPedestal: null
+            }));
+        }
+
+        function randomizeCans() {
+            if (state.running) {
+                addLog('⚠️ กรุณาหยุดหรือรีเซ็ตสนามก่อนสุ่มสีกระป๋อง', 'text-amber-600 font-semibold');
+                return;
+            }
+            initCans(true);
+            resetRobotPose(false);
+            updateScoreboard();
+            updateTelemetryUI();
+            const c0 = COLORS[state.cans[0].color].name;
+            const c1 = COLORS[state.cans[1].color].name;
+            addLog(`🎲 สุ่มสีกระป๋องใหม่แล้ว! แท่นวาง 1 มี [${c0}, ${c1}] — กด "เริ่ม / รันคำสั่ง" เพื่อดูการคัดแยกสี`, 'text-red-700 font-semibold');
+        }
+
+        function resetRobotPose(keepScore = true) {
+            const r = state.robot;
+            if (r.heldCanId !== null) {
+                const can = state.cans.find(c => c.id === r.heldCanId);
+                if (can) {
+                    can.status = 'dropped';
+                    can.z = 0;
+                    addLog(`💥 กระป๋อง${COLORS[can.color].name} ที่มือคีบหล่นลงพื้น`, 'text-red-600');
+                }
+                r.heldCanId = null;
+            }
+
+            const occupiedCount = getCargoCount();
+            if (occupiedCount > 0) {
+                let dropIdx = 0;
+                r.cargoSlots.forEach((cid, idx) => {
+                    if (cid !== null) {
+                        const can = state.cans.find(c => c.id === cid);
+                        if (can) {
+                            can.status = 'dropped';
+                            can.x = r.x + (dropIdx - 1) * 45;
+                            can.y = r.y;
+                            can.z = 0;
+                            dropIdx++;
+                        }
+                        r.cargoSlots[idx] = null;
+                    }
+                });
+                addLog(`💥 กระป๋องในถาดหมุน (${occupiedCount} ใบ) หล่นระหว่าง Retry`, 'text-red-600');
+            }
+
+            r.x = 150;
+            r.y = 1050;
+            r.angle = -Math.PI / 2;
+            r.liftHeight = 50;
+            r.armSlideOffset = 0;
+            r.turntableAngle = 0;
+            r.targetTurntableAngle = 0;
+            r.gripperClosed = false;
+            r.gripperAnim = 0;
+            r.detectedColor = null;
+            r.zElevation = 0;
+            state.lineTouchTime = 0;
+            state.currentCmdIndex = -1;
+            state.cmdProgress = 0;
+            state.cmdStartState = null;
+            state.activeSubQueue = [];
+
+            if (!keepScore) {
+                state.trail = [{ x: 150, y: 1050 }];
+                FIELD_FEATURES.checkpoints.forEach(cp => cp.visited = false);
+            } else {
+                state.trail.push(null);
+                state.trail.push({ x: 150, y: 1050 });
+            }
+            hideLineWarning();
+        }
+
+        function resetFullMatch() {
+            state.running = false;
+            state.paused = false;
+            state.timeRemaining = MATCH_DURATION;
+            state.elapsedTime = 0;
+            state.retryCount = 0;
+            state.violationCooldown = 0;
+            initCans(false);
+            resetRobotPose(false);
+            hideViolationBanner();
+            setStatus('พร้อมแข่งขัน', 'bg-emerald-500');
+            renderCommandBlocks();
+            evaluateSensorsAndRules(0);
+            updateTelemetryUI();
+            updateScoreboard();
+            addLog('⏹️ รีเซ็ตสนาม เวลา และคะแนนเริ่มต้นใหม่ทั้งหมด', 'text-slate-600');
+        }
+
+        function getSafeCellCenter(col, row) {
+            let cx = col * TILE_SIZE + 150;
+            let cy = row * TILE_SIZE + 150;
+
+            // Offset safe center away from pads and drop-off pedestals to avoid clipping cans
+            if (col === 2 && row === 3) cx += 45; // Pad 1 is on left edge of (2,3)
+            if (col === 1 && row === 3) cy -= 45; // Red Pedestal is on bottom edge of (1,3)
+            if (col === 7 && row === 3) cy -= 45; // Yellow Pedestal is on bottom edge of (7,3)
+            if (col === 3 && row === 1) cy -= 45; // Pad 2 is on bottom edge of (3,1)
+            if (col === 7 && row === 1) cx -= 45; // Pad 3 is on right edge of (7,1)
+            if (col === 7 && row === 0) cx -= 45; // Green Pedestal is on right edge of (7,0)
+
+            return { x: cx, y: cy };
+        }
+
+        function canCrossEdge(c1, r1, c2, r2) {
+            const cell1 = CELL_BORDERS[r1][c1];
+            const cell2 = CELL_BORDERS[r2][c2];
+
+            if (c2 === c1 + 1 && r2 === r1) {
+                if (cell1.r || cell2.l) return false;
+                // Block crossing directly through Pad 1 between (1,3) and (2,3)
+                if ((c1 === 1 && r1 === 3) && (c2 === 2 && r2 === 3)) return false;
+                return true;
+            }
+            if (c2 === c1 - 1 && r2 === r1) {
+                if (cell1.l || cell2.r) return false;
+                if ((c1 === 2 && r1 === 3) && (c2 === 1 && r2 === 3)) return false;
+                return true;
+            }
+            if (r2 === r1 + 1 && c2 === c1) {
+                if (cell1.b || cell2.t) return false;
+                // Prevent dropping off the side of the bridge (row 1 <-> row 2 on bridge columns 2,3,4)
+                if (r1 === 1 && r2 === 2 && c1 >= 2 && c1 <= 4) return false;
+                return true;
+            }
+            if (r2 === r1 - 1 && c2 === c1) {
+                if (cell1.t || cell2.b) return false;
+                if (r1 === 2 && r2 === 1 && c1 >= 2 && c1 <= 4) return false;
+                return true;
+            }
+            return false;
+        }
+
+        function getCellNeighbors(col, row) {
+            const res = [];
+            const dirs = [
+                { c: col, r: row - 1 },
+                { c: col, r: row + 1 },
+                { c: col - 1, r: row },
+                { c: col + 1, r: row }
+            ];
+            for (const nxt of dirs) {
+                if (nxt.c >= 0 && nxt.c < COLS && nxt.r >= 0 && nxt.r < ROWS) {
+                    if (canCrossEdge(col, row, nxt.c, nxt.r)) {
+                        res.push(nxt);
+                    }
+                }
+            }
+            return res;
+        }
+
+        function findGridPath(startCol, startRow, goalCol, goalRow) {
+            const queue = [[{ c: startCol, r: startRow }]];
+            const visited = new Set([`${startCol},${startRow}`]);
+            while (queue.length > 0) {
+                const path = queue.shift();
+                const curr = path[path.length - 1];
+                if (curr.c === goalCol && curr.r === goalRow) return path;
+                for (const nxt of getCellNeighbors(curr.c, curr.r)) {
+                    const key = `${nxt.c},${nxt.r}`;
+                    if (!visited.has(key)) {
+                        visited.add(key);
+                        queue.push([...path, nxt]);
+                    }
+                }
+            }
+            return [{ c: startCol, r: startRow }];
+        }
+
+        function buildNavigationSubQueue(targetCol, targetRow, finalPose = null) {
+            const r = state.robot;
+            const startCol = Math.max(0, Math.min(COLS - 1, Math.floor(r.x / TILE_SIZE)));
+            const startRow = Math.max(0, Math.min(ROWS - 1, Math.floor(r.y / TILE_SIZE)));
+            const path = findGridPath(startCol, startRow, targetCol, targetRow);
+
+            const seq = [];
+            const startSafe = getSafeCellCenter(startCol, startRow);
+            if (Math.hypot(r.x - startSafe.x, r.y - startSafe.y) > 12) {
+                seq.push({ type: 'move_to_point', params: { x: startSafe.x, y: startSafe.y, speed: 65 } });
+            }
+
+            for (let i = 1; i < path.length; i++) {
+                const wp = getSafeCellCenter(path[i].c, path[i].r);
+                seq.push({ type: 'move_to_point', params: { x: wp.x, y: wp.y, speed: 80 } });
+            }
+
+            if (finalPose) {
+                if (finalPose.x !== undefined && finalPose.y !== undefined) {
+                    seq.push({ type: 'move_to_point', params: { x: finalPose.x, y: finalPose.y, speed: 60 } });
+                }
+                if (finalPose.angle !== undefined) {
+                    seq.push({ type: 'face_angle', params: { angle: finalPose.angle } });
+                }
+            }
+            return seq;
+        }
+
+        function buildExplicitWaypointQueue(waypoints, finalPose = null) {
+            const seq = [];
+            waypoints.forEach(cell => {
+                const wp = getSafeCellCenter(cell.c, cell.r);
+                seq.push({ type: 'move_to_point', params: { x: wp.x, y: wp.y, speed: 80 } });
+            });
+            if (finalPose) {
+                if (finalPose.x !== undefined && finalPose.y !== undefined) {
+                    seq.push({ type: 'move_to_point', params: { x: finalPose.x, y: finalPose.y, speed: 60 } });
+                }
+                if (finalPose.angle !== undefined) {
+                    seq.push({ type: 'face_angle', params: { angle: finalPose.angle } });
+                }
+            }
+            return seq;
+        }
+
+        // ============================================================================
+        // PRESETS: STEP-BY-STEP ATOMIC COMMANDS + COLOR SUB-FUNCTIONS
+        // ============================================================================
+        const PRESETS = {
+            // ตัวอย่าง 1: แยกออกมาทีละคำสั่งชัดเจน (เดินตามช่อง, เลี้ยว, สไลด์แขน, คีบ, เก็บลงถาด) + เรียกฟังก์ชั่นย่อยส่งแต่ละสี
+            demo_step_by_step_6_cans: [
+                // --- จุดที่ 1: เดินจาก START (0,3) ไปจอดหน้าแท่นวาง 1 (2,3) ---
+                { type: 'lift', params: { height: 50 } },
+                { type: 'slide_arm', params: { offset: 0 } },
+                { type: 'open_gripper', params: {} },
+                { type: 'grid_move', params: { cells: 3, speed: 80 } }, // (0,3) -> (0,0)
+                { type: 'turn_right', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 2, speed: 80 } }, // (0,0) -> (2,0)
+                { type: 'turn_right', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 1, speed: 80 } }, // (2,0) -> (2,1)
+                { type: 'turn_right', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 1, speed: 80 } }, // (2,1) -> (1,1)
+                { type: 'turn_left', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 1, speed: 80 } }, // (1,1) -> (1,2)
+                { type: 'turn_left', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 4, speed: 80 } }, // ข้ามสะพาน (1,2) -> (5,2)
+                { type: 'turn_right', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 1, speed: 80 } }, // (5,2) -> (5,3)
+                { type: 'turn_right', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 3, speed: 80 } }, // ผ่าน CP1 (5,3) -> (2,3)
+                // คีบกระป๋องจุดที่ 1 (แท่นวาง 1) ด้วยรางสไลด์แขนขวาและซ้าย
+                { type: 'slide_arm', params: { offset: 60 } },
+                { type: 'grab', params: {} },
+                { type: 'store_cargo', params: {} },
+                { type: 'open_gripper', params: {} },
+                { type: 'slide_arm', params: { offset: -60 } },
+                { type: 'grab', params: {} },
+                { type: 'store_cargo', params: {} },
+                { type: 'slide_arm', params: { offset: 0 } },
+
+                // --- จุดที่ 2: เดินไปจอดหน้าแท่นวาง 2 (3,1) ---
+                { type: 'turn_180', params: { deg: 180 } },
+                { type: 'grid_move', params: { cells: 3, speed: 80 } }, // (2,3) -> (5,3)
+                { type: 'turn_left', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 3, speed: 80 } }, // (5,3) -> (5,0)
+                { type: 'turn_left', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 2, speed: 80 } }, // ผ่านลูกระนาด (5,0) -> (3,0)
+                { type: 'turn_left', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 1, speed: 80 } }, // (3,0) -> (3,1)
+                // คีบกระป๋องจุดที่ 2 (แท่นวาง 2) ด้วยรางสไลด์แขนขวาและซ้าย
+                { type: 'open_gripper', params: {} },
+                { type: 'slide_arm', params: { offset: 60 } },
+                { type: 'grab', params: {} },
+                { type: 'store_cargo', params: {} },
+                { type: 'open_gripper', params: {} },
+                { type: 'slide_arm', params: { offset: -60 } },
+                { type: 'grab', params: {} },
+                { type: 'store_cargo', params: {} },
+                { type: 'slide_arm', params: { offset: 0 } },
+
+                // --- จุดที่ 3: เดินไปจอดหน้าแท่นวาง 3 (7,1) ---
+                { type: 'turn_180', params: { deg: 180 } },
+                { type: 'grid_move', params: { cells: 1, speed: 80 } }, // (3,1) -> (3,0)
+                { type: 'turn_right', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 2, speed: 80 } }, // ผ่านลูกระนาด (3,0) -> (5,0)
+                { type: 'turn_right', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 1, speed: 80 } }, // (5,0) -> (5,1)
+                { type: 'turn_left', params: { deg: 90 } },
+                { type: 'grid_move', params: { cells: 2, speed: 80 } }, // (5,1) -> (7,1)
+                // คีบกระป๋องจุดที่ 3 (แท่นวาง 3) ครบ 6 กระป๋อง!
+                { type: 'open_gripper', params: {} },
+                { type: 'slide_arm', params: { offset: -60 } },
+                { type: 'grab', params: {} },
+                { type: 'store_cargo', params: {} },
+                { type: 'open_gripper', params: {} },
+                { type: 'slide_arm', params: { offset: 60 } },
+                { type: 'grab', params: {} },
+                { type: 'store_cargo', params: {} },
+                { type: 'slide_arm', params: { offset: 0 } },
+
+                // --- เรียกฟังก์ชั่นย่อยนำส่งแต่ละสี (เขียว -> เหลือง -> แดง) ---
+                { type: 'fn_deliver_color', params: { color: 'green' } },
+                { type: 'fn_deliver_color', params: { color: 'yellow' } },
+                { type: 'fn_deliver_color', params: { color: 'red' } },
+                { type: 'cp_and_return_start', params: {} }
+            ],
+            // ตัวอย่าง 2: ทดสอบฟังก์ชั่นย่อยแยกสีอัตโนมัติ (เขียว / เหลือง / แดง)
+            demo_color_branch_test: [
+                { type: 'lift', params: { height: 50 } },
+                { type: 'nav_to_slot', params: { padIndex: 0, slotIndex: 0 } },
+                { type: 'grab', params: {} },
+                { type: 'fn_sort_by_color', params: {} },
+                { type: 'nav_to_slot', params: { padIndex: 0, slotIndex: 1 } },
+                { type: 'grab', params: {} },
+                { type: 'fn_sort_by_color', params: {} },
+                { type: 'nav_to_slot', params: { padIndex: 1, slotIndex: 0 } },
+                { type: 'grab', params: {} },
+                { type: 'fn_sort_by_color', params: {} },
+                { type: 'cp_and_return_start', params: {} }
+            ],
+            demo_red_sort: [
+                { type: 'lift', params: { height: 50 } },
+                { type: 'nav_to_slot', params: { padIndex: 0, slotIndex: 0 } },
+                { type: 'grab', params: {} },
+                { type: 'sort_red_or_store', params: {} },
+                { type: 'nav_to_slot', params: { padIndex: 0, slotIndex: 1 } },
+                { type: 'grab', params: {} },
+                { type: 'sort_red_or_store', params: {} },
+                { type: 'nav_to_slot', params: { padIndex: 1, slotIndex: 0 } },
+                { type: 'grab', params: {} },
+                { type: 'sort_red_or_store', params: {} },
+                { type: 'nav_to_slot', params: { padIndex: 1, slotIndex: 1 } },
+                { type: 'grab', params: {} },
+                { type: 'sort_red_or_store', params: {} },
+                { type: 'deliver_all_cargo', params: {} },
+                { type: 'cp_and_return_start', params: {} }
+            ]
+        };
+
+        function loadSelectedPreset() {
+            const key = document.getElementById('presetSelect').value;
+            if (!PRESETS[key]) return;
+            resetFullMatch();
+            state.commands = JSON.parse(JSON.stringify(PRESETS[key]));
+            renderCommandBlocks();
+            syncBlocksToCode();
+            addLog(`📂 โหลดชุดคำสั่งตัวอย่างสำเร็จ (${state.commands.length} บล็อก) กด "เริ่ม / รันคำสั่ง" ได้เลย`, 'text-red-700 font-semibold');
+        }
+
+        // ============================================================================
+        // COMMAND BUILDER & CODE SYNC
+        // ============================================================================
+        const CMD_META = {
+            grid_move:           { label: 'เดินตามช่อง_ไม่เหยียบเส้น', color: 'border-slate-300 bg-white', icon: '🛣️' },
+            forward_cells:       { label: 'เดินหน้า', color: 'border-slate-300 bg-white', icon: '⬆️' },
+            backward_cells:      { label: 'ถอยหลัง', color: 'border-slate-300 bg-white', icon: '⬇️' },
+            turn_left:           { label: 'เลี้ยวซ้าย 90°', color: 'border-slate-300 bg-white', icon: '↪️' },
+            turn_right:          { label: 'เลี้ยวขวา 90°', color: 'border-slate-300 bg-white', icon: '↩️' },
+            turn_180:            { label: 'กลับหลังหัน 180°', color: 'border-slate-300 bg-white', icon: '🔄' },
+            lift:                { label: 'ตั้งระดับแขนกล', color: 'border-amber-300 bg-amber-50/70', icon: '🏗️' },
+            slide_arm:           { label: 'เลื่อนแขนสไลด์ซ้าย-ขวา', color: 'border-purple-300 bg-purple-50/80', icon: '↔️' },
+            open_gripper:        { label: 'อ้ามือคีบ()', color: 'border-slate-300 bg-slate-50', icon: '🖐️' },
+            grab:                { label: 'คีบกระป๋อง (ตรวจจับสี)', color: 'border-emerald-300 bg-emerald-50/80', icon: '🤏' },
+            release:             { label: 'ปล่อยกระป๋องลงแท่น()', color: 'border-rose-300 bg-rose-50/80', icon: '👐' },
+            store_cargo:         { label: 'หมุนถาดเก็บเรียงตามสี()', color: 'border-indigo-300 bg-indigo-50/80', icon: '🎡' },
+            retrieve_cargo:      { label: 'หมุนถาดหยิบออกจากตัวหุ่น', color: 'border-sky-300 bg-sky-50/80', icon: '📤' },
+            fn_sort_by_color:    { label: 'fn_แยกสีอัตโนมัติ (เขียว/เหลือง/แดง)', color: 'border-fuchsia-400 bg-fuchsia-50', icon: '🧩' },
+            fn_deliver_color:    { label: 'fn_นำส่งเฉพาะสี', color: 'border-emerald-400 bg-emerald-50', icon: '🎯' },
+            collect_all_6_cans:  { label: 'fn_เก็บกระป๋องครบ 6 ใบ 3 จุด()', color: 'border-indigo-500 bg-indigo-50', icon: '🧺' },
+            deliver_all_cargo:   { label: 'fn_นำส่งกระป๋องจากถาดหมุนแต่ละสี()', color: 'border-teal-500 bg-teal-50', icon: '🚚' },
+            sort_red_or_store:   { label: 'fn_ถ้าสีแดงส่งทันที / สีอื่นเก็บใส่ถาด', color: 'border-red-500 bg-red-50', icon: '🤖' },
+            cp_and_return_start: { label: 'fn_ผ่าน Checkpoint & กลับ START()', color: 'border-amber-400 bg-amber-50', icon: '🏁' },
+            nav_to_slot:         { label: 'เข้าจุดคีบแท่นวาง (สไลด์แขน)', color: 'border-slate-300 bg-slate-50', icon: '📍' }
+        };
+
+        function addCommand(type, params) {
+            state.commands.push({ type, params });
+            renderCommandBlocks();
+            syncBlocksToCode();
+        }
+
+        function removeCommand(idx) {
+            state.commands.splice(idx, 1);
+            renderCommandBlocks();
+            syncBlocksToCode();
+        }
+
+        function moveCommand(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= state.commands.length) return;
+            const temp = state.commands[idx];
+            state.commands[idx] = state.commands[target];
+            state.commands[target] = temp;
+            renderCommandBlocks();
+            syncBlocksToCode();
+        }
+
+        function clearCommands() {
+            state.commands = [];
+            renderCommandBlocks();
+            syncBlocksToCode();
+        }
+
+        function updateParam(idx, key, val) {
+            state.commands[idx].params[key] = (key === 'colorFilter' || key === 'color') ? val : Number(val);
+            renderCommandBlocks();
+            syncBlocksToCode();
+        }
+
+        function renderCommandBlocks() {
+            const container = document.getElementById('blockListContainer');
+            if (state.commands.length === 0) {
+                container.innerHTML = `<div class="text-center text-slate-400 text-xs py-10">ยังไม่มีคำสั่ง คลิกเพิ่มบล็อกจากแถบด้านบน<br>หรือกด "โหลดตัวอย่าง"</div>`;
+                return;
+            }
+
+            container.innerHTML = state.commands.map((cmd, idx) => {
+                const meta = CMD_META[cmd.type] || { label: cmd.type, color: 'border-slate-300 bg-white', icon: '⚙️' };
+                const isActive = (state.running || state.paused) && state.currentCmdIndex === idx;
+                const activeRing = isActive ? 'ring-2 ring-red-600 bg-red-50/90 shadow-md' : 'shadow-sm';
+
+                let inputsHtml = '';
+                let subLogicHtml = '';
+
+                if (cmd.type === 'grid_move' || cmd.type === 'forward_cells' || cmd.type === 'backward_cells') {
+                    inputsHtml = `
+                        <input type="number" step="1" min="1" max="8" value="${cmd.params.cells}" onchange="updateParam(${idx}, 'cells', this.value)" class="w-11 bg-slate-50 border border-slate-300 rounded px-1 py-0.5 text-center font-mono text-slate-800 font-semibold">
+                        <span class="text-slate-500">ช่อง</span>
+                    `;
+                } else if (cmd.type === 'lift') {
+                    inputsHtml = `
+                        <select onchange="updateParam(${idx}, 'height', this.value)" class="bg-white border border-amber-300 rounded px-1.5 py-0.5 font-mono text-amber-900 font-semibold text-[11px]">
+                            <option value="50" ${cmd.params.height == 50 ? 'selected' : ''}>50 มม.</option>
+                            <option value="100" ${cmd.params.height == 100 ? 'selected' : ''}>100 มม.</option>
+                            <option value="150" ${cmd.params.height == 150 ? 'selected' : ''}>150 มม.</option>
+                        </select>
+                    `;
+                } else if (cmd.type === 'slide_arm') {
+                    inputsHtml = `
+                        <select onchange="updateParam(${idx}, 'offset', this.value)" class="bg-white border border-purple-300 rounded px-1.5 py-0.5 font-mono text-purple-900 font-semibold text-[11px]">
+                            <option value="-60" ${cmd.params.offset == -60 ? 'selected' : ''}>ซ้าย (-60 มม.)</option>
+                            <option value="0" ${cmd.params.offset == 0 ? 'selected' : ''}>กลาง (0 มม.)</option>
+                            <option value="60" ${cmd.params.offset == 60 ? 'selected' : ''}>ขวา (+60 มม.)</option>
+                        </select>
+                    `;
+                } else if (cmd.type === 'retrieve_cargo') {
+                    const cf = cmd.params.colorFilter || 'any';
+                    inputsHtml = `
+                        <select onchange="updateParam(${idx}, 'colorFilter', this.value)" class="bg-white border border-sky-300 rounded px-1.5 py-0.5 text-sky-900 font-semibold text-[11px]">
+                            <option value="any" ${cf === 'any' ? 'selected' : ''}>ใบแรกในถาด</option>
+                            <option value="green" ${cf === 'green' ? 'selected' : ''}>สีเขียว</option>
+                            <option value="yellow" ${cf === 'yellow' ? 'selected' : ''}>สีเหลือง</option>
+                            <option value="red" ${cf === 'red' ? 'selected' : ''}>สีแดง</option>
+                        </select>
+                    `;
+                } else if (cmd.type === 'fn_deliver_color') {
+                    const col = cmd.params.color || 'green';
+                    inputsHtml = `
+                        <select onchange="updateParam(${idx}, 'color', this.value)" class="bg-white border border-emerald-400 rounded px-1.5 py-0.5 text-slate-900 font-bold text-[11px]">
+                            <option value="green" ${col === 'green' ? 'selected' : ''}>🟢 สีเขียว (50 มม.)</option>
+                            <option value="yellow" ${col === 'yellow' ? 'selected' : ''}>🟡 สีเหลือง (100 มม.)</option>
+                            <option value="red" ${col === 'red' ? 'selected' : ''}>🔴 สีแดง (150 มม.)</option>
+                        </select>
+                    `;
+                    subLogicHtml = `
+                        <div class="mt-1 pl-3 border-l-2 border-emerald-500 text-[10px] text-slate-600">
+                            ↳ ดึงกระป๋อง<b>${COLORS[col].name}</b>ทั้งหมดในถาดหมุน → ยก ${COLORS[col].height} มม. → ส่งที่แท่น${COLORS[col].name}
+                        </div>
+                    `;
+                } else if (cmd.type === 'fn_sort_by_color') {
+                    subLogicHtml = `
+                        <div class="mt-1.5 pl-3 border-l-2 border-fuchsia-500 space-y-0.5 text-[10px] text-slate-700">
+                            <div>🟢 <b>ถ้า สีเขียว</b> → ยก 50 มม. วิ่งส่งแท่นเขียว</div>
+                            <div>🟡 <b>ถ้า สีเหลือง</b> → ยก 100 มม. วิ่งส่งแท่นเหลือง</div>
+                            <div>🔴 <b>ถ้า สีแดง</b> → ยก 150 มม. วิ่งส่งแท่นแดง</div>
+                        </div>
+                    `;
+                } else if (cmd.type === 'nav_to_slot') {
+                    inputsHtml = `
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[10px] font-bold">แท่น ${cmd.params.padIndex + 1} หลุม ${cmd.params.slotIndex + 1}</span>
+                    `;
+                } else if (cmd.type === 'collect_all_6_cans') {
+                    subLogicHtml = `
+                        <div class="mt-1.5 pl-3 border-l-2 border-indigo-500 space-y-0.5 text-[10px] text-slate-700">
+                            <div>1️⃣ <b>แท่น 1–3:</b> จอดตรงกลางหน้าแท่น แล้ว <b>เลื่อนแขนสไลด์ซ้าย/ขวา</b> คีบทั้ง 2 หลุม</div>
+                            <div>2️⃣ <b>ถาดหมุนเรียงสี:</b> หมุนช่องเก็บตามสีอัตโนมัติ (เขียว 1-2 | เหลือง 3-4 | แดง 5-6)</div>
+                        </div>
+                    `;
+                } else if (cmd.type === 'deliver_all_cargo') {
+                    subLogicHtml = `
+                        <div class="mt-1.5 pl-3 border-l-2 border-teal-500 space-y-0.5 text-[10px] text-slate-700">
+                            <div>🟢 เรียก <b>fn_นำส่งเฉพาะสี("green")</b> → แท่นเขียว (50 มม.)</div>
+                            <div>🟡 เรียก <b>fn_นำส่งเฉพาะสี("yellow")</b> → แท่นเหลือง (100 มม.)</div>
+                            <div>🔴 เรียก <b>fn_นำส่งเฉพาะสี("red")</b> → แท่นแดง (150 มม.)</div>
+                        </div>
+                    `;
+                } else if (cmd.type === 'sort_red_or_store') {
+                    subLogicHtml = `
+                        <div class="mt-1.5 pl-3 border-l-2 border-red-500 space-y-0.5 text-[10px] text-slate-700">
+                            <div>• ถ้าเป็น <b>สีแดง</b> → ส่งแท่นสีแดง (150 มม.) ทันที</div>
+                            <div>• ถ้า <b>ไม่ใช่สีแดง</b> → เก็บใส่ช่องในตัวหุ่นยนต์ก่อน</div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div id="cmdBlock_${idx}" class="px-2.5 py-1.5 rounded-lg border ${meta.color} ${activeRing} text-xs transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                <span class="font-mono text-[10px] text-slate-400 font-bold w-4">${idx + 1}.</span>
+                                <span>${meta.icon}</span>
+                                <span class="font-semibold text-slate-800 truncate">${meta.label}</span>
+                                <div class="flex items-center gap-1 ml-auto">${inputsHtml}</div>
+                            </div>
+                            <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                                <button onclick="moveCommand(${idx}, -1)" class="p-0.5 hover:bg-slate-200 rounded text-slate-500 text-[10px]">▲</button>
+                                <button onclick="moveCommand(${idx}, 1)" class="p-0.5 hover:bg-slate-200 rounded text-slate-500 text-[10px]">▼</button>
+                                <button onclick="removeCommand(${idx})" class="p-0.5 hover:bg-red-100 rounded text-slate-400 hover:text-red-600 text-[10px]">✕</button>
+                            </div>
+                        </div>
+                        ${subLogicHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchEditorMode(mode) {
+            const tabB = document.getElementById('tabBlocks');
+            const tabC = document.getElementById('tabCode');
+            const blockList = document.getElementById('blockListContainer');
+            const codeBox = document.getElementById('codeEditorContainer');
+
+            if (mode === 'blocks') {
+                tabB.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white shadow-sm transition';
+                tabC.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+                blockList.classList.remove('hidden');
+                codeBox.classList.add('hidden');
+            } else {
+                syncBlocksToCode();
+                tabC.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white shadow-sm transition';
+                tabB.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+                blockList.classList.add('hidden');
+                codeBox.classList.remove('hidden');
+            }
+        }
+
+        function syncBlocksToCode() {
+            const lines = state.commands.map(c => {
+                switch (c.type) {
+                    case 'grid_move': return `เดินตามช่อง_ไม่เหยียบเส้น(${c.params.cells})`;
+                    case 'forward_cells': return `เดินหน้า(${c.params.cells})`;
+                    case 'backward_cells': return `ถอยหลัง(${c.params.cells})`;
+                    case 'turn_left': return `เลี้ยวซ้าย(90)`;
+                    case 'turn_right': return `เลี้ยวขวา(90)`;
+                    case 'turn_180': return `กลับหลังหัน(180)`;
+                    case 'lift': return `ตั้งระดับแขนกล(${c.params.height})`;
+                    case 'slide_arm': return `เลื่อนแขนสไลด์(${c.params.offset})`;
+                    case 'open_gripper': return `อ้ามือคีบ()`;
+                    case 'grab': return `คีบกระป๋อง()`;
+                    case 'release': return `ปล่อยกระป๋องลงแท่น()`;
+                    case 'store_cargo': return `หมุนถาดเก็บเรียงตามสี()`;
+                    case 'retrieve_cargo': return `หมุนถาดหยิบกระป๋อง("${c.params.colorFilter || 'any'}")`;
+                    case 'fn_sort_by_color': return `fn_แยกสีอัตโนมัติ()`;
+                    case 'fn_deliver_color': return `fn_นำส่งเฉพาะสี("${c.params.color || 'green'}")`;
+                    case 'collect_all_6_cans': return `fn_เก็บกระป๋องครบ6ใบ3จุด()`;
+                    case 'deliver_all_cargo': return `fn_นำส่งกระป๋องจากถาดหมุนแต่ละสี()`;
+                    case 'sort_red_or_store': return `fn_ถ้าสีแดงส่งทันที_อื่นเก็บใส่ถาด()`;
+                    case 'cp_and_return_start': return `fn_ผ่านCheckpointและกลับSTART()`;
+                    case 'nav_to_slot': return `เข้าจุดคีบแท่นวาง(${c.params.padIndex + 1}, ${c.params.slotIndex + 1})`;
+                    default: return '';
+                }
+            });
+            document.getElementById('codeTextarea').value = lines.join('\n');
+        }
+
+        function applyCodeToBlocks() {
+            const raw = document.getElementById('codeTextarea').value.split('\n');
+            const parsed = [];
+            const errBox = document.getElementById('codeParseError');
+            errBox.classList.add('hidden');
+
+            try {
+                raw.forEach((line, i) => {
+                    const clean = line.trim();
+                    if (!clean || clean.startsWith('//')) return;
+                    const m = clean.match(/^([ก-๙a-zA-Z0-9_]+)\(([^)]*)\)$/);
+                    if (!m) throw new Error(`บรรทัดที่ ${i + 1}: รูปแบบไม่ถูกต้อง "${clean}"`);
+                    const fn = m[1];
+                    const rawArg = m[2].replace(/["']/g, '').trim();
+                    const args = m[2].split(',').map(s => s.trim()).filter(s => s !== '').map(Number);
+
+                    if (fn === 'เดินตามช่อง_ไม่เหยียบเส้น') parsed.push({ type: 'grid_move', params: { cells: args[0] || 1, speed: 70 } });
+                    else if (fn === 'เดินหน้า') parsed.push({ type: 'forward_cells', params: { cells: args[0] || 1, speed: 65 } });
+                    else if (fn === 'ถอยหลัง') parsed.push({ type: 'backward_cells', params: { cells: args[0] || 1, speed: 60 } });
+                    else if (fn === 'เลี้ยวซ้าย') parsed.push({ type: 'turn_left', params: { deg: args[0] || 90 } });
+                    else if (fn === 'เลี้ยวขวา') parsed.push({ type: 'turn_right', params: { deg: args[0] || 90 } });
+                    else if (fn === 'กลับหลังหัน') parsed.push({ type: 'turn_180', params: { deg: 180 } });
+                    else if (fn === 'ตั้งระดับแขนกล') parsed.push({ type: 'lift', params: { height: args[0] || 50 } });
+                    else if (fn === 'เลื่อนแขนสไลด์') parsed.push({ type: 'slide_arm', params: { offset: args[0] || 0 } });
+                    else if (fn === 'อ้ามือคีบ') parsed.push({ type: 'open_gripper', params: {} });
+                    else if (fn === 'คีบกระป๋อง') parsed.push({ type: 'grab', params: {} });
+                    else if (fn === 'ปล่อยกระป๋องลงแท่น') parsed.push({ type: 'release', params: {} });
+                    else if (fn === 'หมุนถาดเก็บเรียงตามสี' || fn === 'เก็บกระป๋องใส่ตัวหุ่นยนต์') parsed.push({ type: 'store_cargo', params: {} });
+                    else if (fn === 'หมุนถาดหยิบกระป๋อง' || fn === 'หยิบกระป๋องจากตัวหุ่นยนต์') parsed.push({ type: 'retrieve_cargo', params: { colorFilter: rawArg || 'any' } });
+                    else if (fn === 'fn_แยกสีอัตโนมัติ') parsed.push({ type: 'fn_sort_by_color', params: {} });
+                    else if (fn === 'fn_นำส่งเฉพาะสี') parsed.push({ type: 'fn_deliver_color', params: { color: rawArg || 'green' } });
+                    else if (fn === 'fn_เก็บกระป๋องครบ6ใบ3จุด' || fn === 'เก็บกระป๋องครบ6ใบ3จุดใส่ถาดหมุน') parsed.push({ type: 'collect_all_6_cans', params: {} });
+                    else if (fn === 'fn_นำส่งกระป๋องจากถาดหมุนแต่ละสี' || fn === 'นำส่งกระป๋องจากถาดหมุนแต่ละสี') parsed.push({ type: 'deliver_all_cargo', params: {} });
+                    else if (fn === 'fn_ถ้าสีแดงส่งทันที_อื่นเก็บใส่ถาด' || fn === 'คัดแยกสีแดง_ส่งแดง_หรือเก็บใส่ถาดหมุน') parsed.push({ type: 'sort_red_or_store', params: {} });
+                    else if (fn === 'fn_ผ่านCheckpointและกลับSTART' || fn === 'ผ่านCheckpointและกลับSTART') parsed.push({ type: 'cp_and_return_start', params: {} });
+                    else if (fn === 'เข้าจุดคีบแท่นวาง') parsed.push({ type: 'nav_to_slot', params: { padIndex: (args[0] || 1) - 1, slotIndex: (args[1] || 1) - 1 } });
+                    else throw new Error(`บรรทัดที่ ${i + 1}: ไม่รู้จักคำสั่ง "${fn}"`);
+                });
+
+                state.commands = parsed;
+                renderCommandBlocks();
+                switchEditorMode('blocks');
+                addLog('✅ ซิงค์โค้ดข้อความเป็นบล็อกคำสั่งสำเร็จ', 'text-emerald-700 font-semibold');
+            } catch (e) {
+                errBox.textContent = e.message;
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        // ============================================================================
+        // SLIDING ARM GRIPPER & COLOR-INDEXED ROTARY TURNTABLE (6 SLOTS)
+        // ============================================================================
+        function getGripperTipWorldPos() {
+            const r = state.robot;
+            const fwd = 138;
+            const lat = r.armSlideOffset; // -65mm (Left) to +65mm (Right) in robot local frame
+            return {
+                x: r.x + Math.cos(r.angle) * fwd - Math.sin(r.angle) * lat,
+                y: r.y + Math.sin(r.angle) * fwd + Math.cos(r.angle) * lat
+            };
+        }
+
+        function scanFrontCan() {
+            const r = state.robot;
+            if (r.heldCanId !== null) {
+                const c = state.cans.find(can => can.id === r.heldCanId);
+                r.detectedColor = c ? c.color : null;
+                return c || null;
+            }
+
+            const tip = getGripperTipWorldPos();
+
+            let bestCan = null;
+            let bestDist = 75; // Precise snap-to-grip radius around sliding gripper tip
+
+            state.cans.forEach(can => {
+                if (can.status === 'held' || can.status === 'stored' || can.status === 'scored') return;
+                const d = Math.hypot(can.x - tip.x, can.y - tip.y);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestCan = can;
+                }
+            });
+
+            r.detectedColor = bestCan ? bestCan.color : null;
+            return bestCan;
+        }
+
+        function executeOpenGripper() {
+            state.robot.gripperClosed = false;
+        }
+
+        function executeGripperGrab() {
+            const r = state.robot;
+            r.gripperClosed = true;
+
+            if (r.heldCanId !== null) return;
+
+            const targetCan = scanFrontCan();
+            if (targetCan) {
+                if (Math.abs(r.liftHeight - targetCan.z) <= 45) {
+                    r.liftHeight = targetCan.z;
+                    r.heldCanId = targetCan.id;
+                    r.detectedColor = targetCan.color;
+                    targetCan.status = 'held';
+                    targetCan.scoredPedestal = null;
+                    const tip = getGripperTipWorldPos();
+                    targetCan.x = tip.x;
+                    targetCan.y = tip.y;
+                    const slideSide = r.armSlideOffset < -10 ? 'ซ้าย' : (r.armSlideOffset > 10 ? 'ขวา' : 'กลาง');
+                    addLog(`🤏 เลื่อนแขน${slideSide} (${Math.round(r.armSlideOffset)}มม.) คีบกระป๋อง${COLORS[targetCan.color].name} สำเร็จ!`, 'text-emerald-700 font-bold');
+                } else {
+                    addLog(`⚠️ ระดับแขนกล (${Math.round(r.liftHeight)} มม.) ไม่ตรงความสูงกระป๋อง (${targetCan.z} มม.)`, 'text-amber-700');
+                }
+            } else {
+                addLog('🤏 ปิดมือคีบ (ไม่พบกระป๋องในระยะคีบด้านหน้า)', 'text-slate-500');
+            }
+            updateTelemetryUI();
+            updateScoreboard();
+        }
+
+        function executeGripperRelease() {
+            const r = state.robot;
+            r.gripperClosed = false;
+
+            if (r.heldCanId === null) {
+                addLog('👐 เปิดมือคีบ (ไม่มีวัตถุในมือคีบ)', 'text-slate-500');
+                return;
+            }
+
+            const can = state.cans.find(c => c.id === r.heldCanId);
+            r.heldCanId = null;
+            r.detectedColor = null;
+            if (!can) return;
+
+            let placedPedestal = null;
+            FIELD_FEATURES.pedestals.forEach(ped => {
+                if (can.x >= ped.x - 30 && can.x <= ped.x + ped.w + 30 &&
+                    can.y >= ped.y - 30 && can.y <= ped.y + ped.h + 30) {
+                    placedPedestal = ped;
+                }
+            });
+
+            if (placedPedestal) {
+                const heightDiff = Math.abs(r.liftHeight - placedPedestal.height);
+                if (placedPedestal.color === can.color && heightDiff <= 25) {
+                    can.status = 'scored';
+                    can.z = placedPedestal.height;
+                    can.scoredPedestal = placedPedestal.id;
+
+                    const existingOnPed = state.cans.filter(c => c.scoredPedestal === placedPedestal.id && c.id !== can.id).length;
+                    if (placedPedestal.w > placedPedestal.h) {
+                        can.x = placedPedestal.x + (existingOnPed === 0 ? 105 : 195);
+                        can.y = placedPedestal.y + placedPedestal.h / 2;
+                    } else {
+                        can.x = placedPedestal.x + placedPedestal.w / 2;
+                        can.y = placedPedestal.y + (existingOnPed === 0 ? 105 : 195);
+                    }
+
+                    addLog(`🎯 วางกระป๋อง${COLORS[can.color].name} บนแท่น${placedPedestal.label} สำเร็จ! (+10 คะแนน)`, 'text-emerald-700 font-bold');
+                } else if (placedPedestal.color !== can.color) {
+                    can.status = 'dropped';
+                    can.z = 0;
+                    addLog(`❌ วางผิดสี! กระป๋อง${COLORS[can.color].name} ไม่ตรงกับแท่น${placedPedestal.label}`, 'text-red-600 font-bold');
+                } else {
+                    can.status = 'dropped';
+                    can.z = 0;
+                    addLog(`💥 ระดับแขนกล (${Math.round(r.liftHeight)} มม.) ไม่ตรงแท่น (${placedPedestal.height} มม.) กระป๋องตกพื้น!`, 'text-red-600 font-bold');
+                }
+            } else {
+                can.status = 'dropped';
+                can.z = 0;
+                addLog(`💥 ปล่อยกระป๋อง${COLORS[can.color].name} ลงพื้นสนาม (เป็นอุปสรรคตามกติกา)`, 'text-red-600');
+            }
+            updateTelemetryUI();
+            updateScoreboard();
+        }
+
+        function executeStoreCargo() {
+            const r = state.robot;
+            if (r.heldCanId === null) {
+                addLog('⚠️ ไม่มีกระป๋องที่มือคีบให้เก็บใส่ถาดหมุน', 'text-amber-600');
+                return;
+            }
+            if (getCargoCount() >= MAX_CARGO_CAPACITY) {
+                addLog(`⚠️ ถาดหมุนในตัวหุ่นยนต์เต็มแล้ว (สูงสุด ${MAX_CARGO_CAPACITY} ใบ)`, 'text-red-600 font-bold');
+                return;
+            }
+            const can = state.cans.find(c => c.id === r.heldCanId);
+            if (!can) return;
+
+            // Color-Indexed Rotary Turntable Slots:
+            // Slots [0, 1] = Green (สีเขียว)
+            // Slots [2, 3] = Yellow (สีเหลือง)
+            // Slots [4, 5] = Red (สีแดง)
+            const colorSlotRanges = {
+                green: [0, 1],
+                yellow: [2, 3],
+                red: [4, 5]
+            };
+            const preferredSlots = colorSlotRanges[can.color] || [0, 1, 2, 3, 4, 5];
+            let targetSlotIdx = preferredSlots.find(idx => r.cargoSlots[idx] === null);
+            if (targetSlotIdx === undefined) {
+                targetSlotIdx = r.cargoSlots.findIndex(v => v === null);
+            }
+
+            // Rotate turntable so targetSlotIdx aligns with the front loading chute (angle = 0 in robot local frame)
+            r.targetTurntableAngle = -(targetSlotIdx * (Math.PI * 2 / 6));
+
+            can.status = 'stored';
+            r.cargoSlots[targetSlotIdx] = can.id;
+            r.heldCanId = null;
+            r.gripperClosed = false;
+            r.detectedColor = null;
+            r.liftHeight = 50;
+
+            const totalStored = getCargoCount();
+            const milestone = totalStored === 6 ? ' 🎉 เก็บเรียงสีครบทั้ง 6 กระป๋อง 3 จุดเรียบร้อยแล้ว!' : '';
+            addLog(`🎡 หมุนถาดเก็บกระป๋อง${COLORS[can.color].name} ลงช่อง #${targetSlotIdx + 1} เรียงตามสี (${totalStored}/6 ใบ)${milestone}`, 'text-indigo-700 font-bold');
+            updateTelemetryUI();
+        }
+
+        function executeRetrieveCargo(colorFilter = 'any') {
+            const r = state.robot;
+            if (r.heldCanId !== null) {
+                addLog('⚠️ มือคีบด้านหน้าไม่ว่าง ไม่สามารถหยิบออกจากถาดหมุนได้', 'text-amber-600');
+                return false;
+            }
+            if (getCargoCount() === 0) {
+                addLog('ℹ️ ไม่มีกระป๋องเหลืออยู่ในถาดหมุนของตัวหุ่นยนต์', 'text-slate-500');
+                return false;
+            }
+
+            let foundSlotIdx = -1;
+            if (colorFilter !== 'any') {
+                foundSlotIdx = r.cargoSlots.findIndex(cid => {
+                    if (cid === null) return false;
+                    const c = state.cans.find(item => item.id === cid);
+                    return c && c.color === colorFilter;
+                });
+                if (foundSlotIdx === -1) return false;
+            } else {
+                foundSlotIdx = r.cargoSlots.findIndex(cid => cid !== null);
+            }
+
+            const cid = r.cargoSlots[foundSlotIdx];
+            r.cargoSlots[foundSlotIdx] = null;
+
+            // Rotate turntable to present this slot to the front gripper
+            r.targetTurntableAngle = -(foundSlotIdx * (Math.PI * 2 / 6));
+
+            const can = state.cans.find(c => c.id === cid);
+            if (!can) return false;
+
+            can.status = 'held';
+            r.heldCanId = can.id;
+            r.gripperClosed = true;
+            r.detectedColor = can.color;
+            const tip = getGripperTipWorldPos();
+            can.x = tip.x;
+            can.y = tip.y;
+
+            addLog(`📤 หมุนถาดช่อง #${foundSlotIdx + 1} หยิบกระป๋อง${COLORS[can.color].name} มาถือที่มือคีบ (เหลือในถาด ${getCargoCount()} ใบ)`, 'text-sky-700 font-bold');
+            updateTelemetryUI();
+            return true;
+        }
+
+        // ============================================================================
+        // SMART MACRO COMMAND EXPANDERS (LATERAL SLIDING ARM + ROTARY TURNTABLE)
+        // ============================================================================
+        function getPickupApproachPlan(padIndex, slotIndex) {
+            const pad = FIELD_FEATURES.pickupPads[padIndex];
+            const slot = pad.slots[slotIndex];
+
+            if (padIndex === 0) {
+                // แท่นวาง 1 (แนวตั้งด้านซ้าย): หุ่นจอดตรงกึ่งกลางแท่น Y = 1050, X = 825 หันหน้าตะวันตก (angle = Math.PI)
+                // เมื่อหันหน้าตะวันตก: ด้านซ้ายของหุ่นคือทิศใต้ (Slot 1: Y=1110 -> slide = -60), ด้านขวาคือทิศเหนือ (Slot 0: Y=990 -> slide = +60)
+                const slideOffset = (slotIndex === 0) ? 60 : -60;
+                return {
+                    col: 2, row: 3,
+                    approachX: 825, approachY: 1050,
+                    angle: Math.PI,
+                    slideOffset
+                };
+            } else if (padIndex === 1) {
+                // แท่นวาง 2 (แนวนอนตรงกลาง): หุ่นจอดตรงกึ่งกลางแท่น X = 1050, Y = 375 หันหน้าใต้ (angle = Math.PI / 2)
+                // เมื่อหันหน้าใต้: ด้านซ้ายของหุ่นคือทิศตะวันออก (Slot 1: X=1110 -> slide = -60), ด้านขวาคือทิศตะวันตก (Slot 0: X=990 -> slide = +60)
+                const slideOffset = (slotIndex === 0) ? 60 : -60;
+                return {
+                    col: 3, row: 1,
+                    approachX: 1050, approachY: 375,
+                    angle: Math.PI / 2,
+                    slideOffset
+                };
+            } else {
+                // แท่นวาง 3 (แนวตั้งด้านขวา): หุ่นจอดตรงกึ่งกลางแท่น Y = 450, X = 2175 หันหน้าตะวันออก (angle = 0)
+                // เมื่อหันหน้าตะวันออก: ด้านซ้ายของหุ่นคือทิศเหนือ (Slot 0: Y=390 -> slide = -60), ด้านขวาคือทิศใต้ (Slot 1: Y=510 -> slide = +60)
+                const slideOffset = (slotIndex === 0) ? -60 : 60;
+                return {
+                    col: 7, row: 1,
+                    approachX: 2175, approachY: 450,
+                    angle: 0,
+                    slideOffset
+                };
+            }
+        }
+
+        function getPedestalDropoffPlan(color) {
+            if (color === 'red') {
+                // แท่นสีแดงขอบบนอยู่ที่ y=1100 -> จุดหยุดหน้าแท่น y=980 (หน้ารถอยู่ที่ y=1090 ไม่ทับแท่น, มือคีบยื่นไปวางกลางแท่น y=1115)
+                return {
+                    col: 1, row: 3,
+                    dropX: 1 * 300 + 150, dropY: 980,
+                    angle: Math.PI / 2,
+                    height: 150
+                };
+            } else if (color === 'green') {
+                // แท่นสีเขียวขอบซ้ายอยู่ที่ x=2300 -> จุดหยุดหน้าแท่น x=2180 (หน้ารถอยู่ที่ x=2290 ไม่ทับแท่น, มือคีบยื่นไปวางกลางแท่น x=2315)
+                return {
+                    col: 7, row: 0,
+                    dropX: 2180, dropY: 0 * 300 + 150,
+                    angle: 0,
+                    height: 50
+                };
+            } else {
+                // แท่นสีเหลืองขอบบนอยู่ที่ y=1100 -> จุดหยุดหน้าแท่น y=980 (หน้ารถอยู่ที่ y=1090 ไม่ทับแท่น, มือคีบยื่นไปวางกลางแท่น y=1115)
+                return {
+                    col: 7, row: 3,
+                    dropX: 7 * 300 + 150, dropY: 980,
+                    angle: Math.PI / 2,
+                    height: 100
+                };
+            }
+        }
+
+        function buildDeliverSingleColorQueue(color) {
+            const plan = getPedestalDropoffPlan(color);
+            const safeCenter = getSafeCellCenter(plan.col, plan.row);
+            const nav = buildNavigationSubQueue(plan.col, plan.row, {
+                x: plan.dropX,
+                y: plan.dropY,
+                angle: plan.angle
+            });
+            return [
+                { type: 'slide_arm', params: { offset: 0 } },
+                { type: 'lift', params: { height: plan.height } },
+                ...nav,
+                { type: 'release', params: {} },
+                { type: 'move_to_point', params: { x: safeCenter.x, y: safeCenter.y, speed: 65 } },
+                { type: 'lift', params: { height: 50 } }
+            ];
+        }
+
+        function expandMacroCommand(cmd) {
+            const r = state.robot;
+
+            if (cmd.type === 'nav_to_slot') {
+                const plan = getPickupApproachPlan(cmd.params.padIndex, cmd.params.slotIndex);
+                return [
+                    { type: 'lift', params: { height: 50 } },
+                    { type: 'open_gripper', params: {} },
+                    ...buildNavigationSubQueue(plan.col, plan.row, {
+                        x: plan.approachX,
+                        y: plan.approachY,
+                        angle: plan.angle
+                    }),
+                    { type: 'slide_arm', params: { offset: plan.slideOffset } }
+                ];
+            }
+
+            // Collect all 6 cans across all 3 pickup pads using the lateral sliding arm (robot parks once per pad!)
+            if (cmd.type === 'collect_all_6_cans') {
+                addLog('🧺 เริ่มภารกิจเก็บกระป๋องครบ 6 ใบ 3 จุด (จอดหน้าแท่นแล้วสไลด์แขนซ้าย-ขวาคีบใส่ถาดหมุนเรียงสี)', 'text-indigo-700 font-bold');
+                const seq = [];
+
+                // ------------------------------------------------------------------
+                // ช่วงที่ 1: START (0,3) -> ขึ้นบน (0,0) -> ขวา (2,0) -> อ้อมเข้า (1,1)->(1,2)
+                // -> ข้ามสะพาน (2,2)->(3,2)->(4,2) -> (5,2) -> ลง (5,3) -> ผ่าน CP1 (4,3)->(3,3) -> จอดกลางหน้าแท่นวาง 1 (2,3)
+                // ------------------------------------------------------------------
+                const planPad1Slot0 = getPickupApproachPlan(0, 0); // ขวา (+60)
+                const planPad1Slot1 = getPickupApproachPlan(0, 1); // ซ้าย (-60)
+
+                seq.push({ type: 'lift', params: { height: 50 } });
+                seq.push({ type: 'slide_arm', params: { offset: 0 } });
+                seq.push({ type: 'open_gripper', params: {} });
+                seq.push(...buildExplicitWaypointQueue([
+                    { c: 0, r: 2 }, { c: 0, r: 1 }, { c: 0, r: 0 },
+                    { c: 1, r: 0 }, { c: 2, r: 0 },
+                    { c: 2, r: 1 }, { c: 1, r: 1 }, { c: 1, r: 2 },
+                    { c: 2, r: 2 }, { c: 3, r: 2 }, { c: 4, r: 2 }, // ข้ามสะพาน
+                    { c: 5, r: 2 }, { c: 5, r: 3 },
+                    { c: 4, r: 3 }, { c: 3, r: 3 }, { c: 2, r: 3 }
+                ], {
+                    x: planPad1Slot0.approachX,
+                    y: planPad1Slot0.approachY,
+                    angle: planPad1Slot0.angle
+                }));
+                // สไลด์แขนขวา (+60) คีบหลุมบน -> หมุนถาดเก็บเรียงสี
+                seq.push({ type: 'slide_arm', params: { offset: planPad1Slot0.slideOffset } });
+                seq.push({ type: 'grab', params: {} });
+                seq.push({ type: 'store_cargo', params: {} });
+
+                // สไลด์แขนซ้าย (-60) คีบหลุมล่างโดยไม่ต้องขยับตัวรถ -> หมุนถาดเก็บเรียงสี
+                seq.push({ type: 'open_gripper', params: {} });
+                seq.push({ type: 'slide_arm', params: { offset: planPad1Slot1.slideOffset } });
+                seq.push({ type: 'grab', params: {} });
+                seq.push({ type: 'store_cargo', params: {} });
+                seq.push({ type: 'slide_arm', params: { offset: 0 } });
+
+                // ------------------------------------------------------------------
+                // ช่วงที่ 2: แท่นวาง 1 (2,3) -> ขวา (3,3)->(4,3)->(5,3) -> ขึ้น (5,2)->(5,1)->(5,0)
+                // -> ผ่านลูกระนาด (4,0) -> (3,0) -> จอดกลางหน้าแท่นวาง 2 (3,1)
+                // ------------------------------------------------------------------
+                const planPad2Slot0 = getPickupApproachPlan(1, 0); // ขวา (+60)
+                const planPad2Slot1 = getPickupApproachPlan(1, 1); // ซ้าย (-60)
+
+                seq.push({ type: 'open_gripper', params: {} });
+                seq.push(...buildExplicitWaypointQueue([
+                    { c: 3, r: 3 }, { c: 4, r: 3 }, { c: 5, r: 3 },
+                    { c: 5, r: 2 }, { c: 5, r: 1 }, { c: 5, r: 0 },
+                    { c: 4, r: 0 }, // ผ่านลูกระนาด
+                    { c: 3, r: 0 }, { c: 3, r: 1 }
+                ], {
+                    x: planPad2Slot0.approachX,
+                    y: planPad2Slot0.approachY,
+                    angle: planPad2Slot0.angle
+                }));
+                // สไลด์แขนขวา (+60) คีบหลุมซ้ายของแท่น 2 -> หมุนถาดเก็บเรียงสี
+                seq.push({ type: 'slide_arm', params: { offset: planPad2Slot0.slideOffset } });
+                seq.push({ type: 'grab', params: {} });
+                seq.push({ type: 'store_cargo', params: {} });
+
+                // สไลด์แขนซ้าย (-60) คีบหลุมขวาของแท่น 2 โดยไม่ต้องขยับตัวรถ -> หมุนถาดเก็บเรียงสี
+                seq.push({ type: 'open_gripper', params: {} });
+                seq.push({ type: 'slide_arm', params: { offset: planPad2Slot1.slideOffset } });
+                seq.push({ type: 'grab', params: {} });
+                seq.push({ type: 'store_cargo', params: {} });
+                seq.push({ type: 'slide_arm', params: { offset: 0 } });
+
+                // ------------------------------------------------------------------
+                // ช่วงที่ 3: แท่นวาง 2 (3,1) -> ขึ้น (3,0) -> ผ่านลูกระนาด (4,0)->(5,0)
+                // -> ลง (5,1) -> ขวา (6,1) -> จอดกลางหน้าแท่นวาง 3 (7,1)
+                // ------------------------------------------------------------------
+                const planPad3Slot0 = getPickupApproachPlan(2, 0); // ซ้าย (-60)
+                const planPad3Slot1 = getPickupApproachPlan(2, 1); // ขวา (+60)
+
+                seq.push({ type: 'open_gripper', params: {} });
+                seq.push(...buildExplicitWaypointQueue([
+                    { c: 3, r: 0 }, { c: 4, r: 0 }, { c: 5, r: 0 },
+                    { c: 5, r: 1 }, { c: 6, r: 1 }, { c: 7, r: 1 }
+                ], {
+                    x: planPad3Slot0.approachX,
+                    y: planPad3Slot0.approachY,
+                    angle: planPad3Slot0.angle
+                }));
+                // สไลด์แขนซ้าย (-60) คีบหลุมบนของแท่น 3 -> หมุนถาดเก็บเรียงสี
+                seq.push({ type: 'slide_arm', params: { offset: planPad3Slot0.slideOffset } });
+                seq.push({ type: 'grab', params: {} });
+                seq.push({ type: 'store_cargo', params: {} });
+
+                // สไลด์แขนขวา (+60) คีบหลุมล่างของแท่น 3 โดยไม่ต้องขยับตัวรถ -> หมุนถาดเก็บเรียงสีครบ 6 ใบ!
+                seq.push({ type: 'open_gripper', params: {} });
+                seq.push({ type: 'slide_arm', params: { offset: planPad3Slot1.slideOffset } });
+                seq.push({ type: 'grab', params: {} });
+                seq.push({ type: 'store_cargo', params: {} });
+                seq.push({ type: 'slide_arm', params: { offset: 0 } });
+
+                return seq;
+            }
+
+            if (cmd.type === 'sort_red_or_store') {
+                if (r.heldCanId === null) {
+                    addLog('⚠️ ไม่พบกระป๋องในมือคีบสำหรับคัดแยกสี', 'text-amber-600');
+                    return [];
+                }
+                const heldCan = state.cans.find(c => c.id === r.heldCanId);
+                if (!heldCan) return [];
+
+                if (heldCan.color === 'red') {
+                    addLog('🔴 ตรวจพบ "กระป๋องสีแดง" → ยกแขนกล 150 มม. วิ่งไปส่งแท่นสีแดงทันที!', 'text-red-700 font-bold');
+                    return buildDeliverSingleColorQueue('red');
+                } else {
+                    addLog(`🔵 กระป๋องเป็น "${COLORS[heldCan.color].name}" → เก็บใส่ช่องในตัวหุ่นยนต์ก่อน!`, 'text-indigo-700 font-bold');
+                    return [{ type: 'store_cargo', params: {} }];
+                }
+            }
+
+            // ฟังก์ชั่นย่อย: ตรวจสอบสีของกระป๋องที่คีบอยู่ แล้วแยกส่งไปแท่นสีนั้นโดยอัตโนมัติ (เขียว / เหลือง / แดง)
+            if (cmd.type === 'fn_sort_by_color') {
+                if (r.heldCanId === null) {
+                    addLog('⚠️ fn_แยกสีอัตโนมัติ: ไม่มีกระป๋องอยู่ที่มือคีบ', 'text-amber-600');
+                    return [];
+                }
+                const heldCan = state.cans.find(c => c.id === r.heldCanId);
+                if (!heldCan) return [];
+                const cInfo = COLORS[heldCan.color];
+                addLog(`🧩 fn_แยกสีอัตโนมัติ: ตรวจพบ "${cInfo.name}" → ยก ${cInfo.height} มม. นำส่งแท่น${cInfo.name}`, 'text-fuchsia-700 font-bold');
+                return buildDeliverSingleColorQueue(heldCan.color);
+            }
+
+            // ฟังก์ชั่นย่อย: นำส่งกระป๋องเฉพาะสีที่กำหนด (ดึงจากถาดหมุนทั้งหมดของสีนั้นไปส่งที่แท่นสีเดียวกัน)
+            if (cmd.type === 'fn_deliver_color') {
+                const targetCol = cmd.params.color || 'green';
+                const cInfo = COLORS[targetCol];
+                const matchingCount = r.cargoSlots.filter(cid => {
+                    if (cid === null) return false;
+                    const c = state.cans.find(item => item.id === cid);
+                    return c && c.color === targetCol;
+                }).length;
+
+                if (matchingCount === 0) {
+                    addLog(`ℹ️ fn_นำส่งเฉพาะสี(${cInfo.name}): ไม่มีกระป๋อง${cInfo.name}เหลือในถาดหมุน`, 'text-slate-500');
+                    return [];
+                }
+
+                addLog(`🎯 fn_นำส่งเฉพาะสี(${cInfo.name}): พบ ${matchingCount} ใบในถาดหมุน → กำลังนำไปส่งแท่น${cInfo.name} (${cInfo.height} มม.)`, 'text-emerald-700 font-bold');
+
+                const savedX = r.x;
+                const savedY = r.y;
+                const seq = [];
+                const plan = getPedestalDropoffPlan(targetCol);
+                const safeCenter = getSafeCellCenter(plan.col, plan.row);
+
+                for (let i = 0; i < matchingCount; i++) {
+                    seq.push({ type: 'retrieve_cargo', params: { colorFilter: targetCol } });
+                    seq.push(...buildDeliverSingleColorQueue(targetCol));
+                    r.x = safeCenter.x;
+                    r.y = safeCenter.y;
+                }
+
+                r.x = savedX;
+                r.y = savedY;
+                return seq;
+            }
+
+            if (cmd.type === 'deliver_all_cargo') {
+                if (getCargoCount() === 0) {
+                    addLog('ℹ️ ไม่มีกระป๋องค้างอยู่ในถาดหมุนของตัวหุ่นยนต์', 'text-slate-500');
+                    return [];
+                }
+
+                // Group delivery neatly by color order: Green (at 7,0) -> Yellow (at 7,3) -> Red (at 1,3)
+                const colorPriority = ['green', 'yellow', 'red'];
+                const sortedColors = [];
+                colorPriority.forEach(targetCol => {
+                    r.cargoSlots.forEach(cid => {
+                        if (cid === null) return;
+                        const c = state.cans.find(item => item.id === cid);
+                        if (c && c.color === targetCol) sortedColors.push(targetCol);
+                    });
+                });
+
+                addLog(`🚚 เริ่มภารกิจนำส่งกระป๋องที่เก็บเรียงสีในถาดหมุน (${sortedColors.length} ใบ: เขียว → เหลือง → แดง)`, 'text-emerald-700 font-bold');
+
+                const savedX = r.x;
+                const savedY = r.y;
+                const seq = [];
+
+                sortedColors.forEach(col => {
+                    seq.push({ type: 'retrieve_cargo', params: { colorFilter: col } });
+                    seq.push(...buildDeliverSingleColorQueue(col));
+                    const plan = getPedestalDropoffPlan(col);
+                    const safeCenter = getSafeCellCenter(plan.col, plan.row);
+                    r.x = safeCenter.x;
+                    r.y = safeCenter.y;
+                });
+
+                r.x = savedX;
+                r.y = savedY;
+                return seq;
+            }
+
+            if (cmd.type === 'cp_and_return_start') {
+                addLog('🏁 นำทางผ่านจุด Checkpoint 1 & 2 และกลับเข้าจอดสนิทในจุด START', 'text-amber-700 font-bold');
+                const savedX = r.x;
+                const savedY = r.y;
+                const seq = [];
+
+                seq.push(...buildNavigationSubQueue(6, 3, { x: 6 * 300 + 150, y: 3 * 300 + 150 })); // Checkpoint 2 (6,3)
+                r.x = 6 * 300 + 150; r.y = 3 * 300 + 150;
+
+                seq.push(...buildNavigationSubQueue(4, 3, { x: 4 * 300 + 150, y: 3 * 300 + 150 })); // Checkpoint 1 (4,3)
+                r.x = 4 * 300 + 150; r.y = 3 * 300 + 150;
+
+                seq.push(...buildNavigationSubQueue(0, 3, { x: 150, y: 1050, angle: -Math.PI / 2 })); // START (0,3)
+
+                r.x = savedX;
+                r.y = savedY;
+                return seq;
+            }
+
+            return null;
+        }
+
+        // ============================================================================
+        // SIMULATION EXECUTION & PHYSICS ENGINE
+        // ============================================================================
+        function startSimulation() {
+            if (state.commands.length === 0) {
+                addLog('⚠️ กรุณาเพิ่มคำสั่งควบคุมหุ่นยนต์ก่อนเริ่มทำงาน', 'text-amber-600 font-semibold');
+                return;
+            }
+            if (state.timeRemaining <= 0) {
+                addLog('⏱️ หมดเวลาการแข่งขัน 3 นาทีแล้ว กรุณากดรีเซ็ตสนาม', 'text-red-600 font-semibold');
+                return;
+            }
+            if (!state.running) {
+                state.running = true;
+                state.paused = false;
+                if (state.currentCmdIndex < 0 || state.currentCmdIndex >= state.commands.length) {
+                    state.currentCmdIndex = 0;
+                    state.cmdProgress = 0;
+                    state.cmdStartState = null;
+                    state.activeSubQueue = [];
+                }
+                setStatus('กำลังปฏิบัติภารกิจ', 'bg-red-600 animate-pulse');
+                addLog('🚀 เริ่มเดินเครื่องหุ่นยนต์เดลิเวอร์รี่!', 'text-red-700 font-bold');
+            } else if (state.paused) {
+                state.paused = false;
+                setStatus('กำลังปฏิบัติภารกิจ', 'bg-red-600 animate-pulse');
+            }
+            renderCommandBlocks();
+        }
+
+        function pauseSimulation() {
+            if (state.running && !state.paused) {
+                state.paused = true;
+                setStatus('หยุดชั่วคราว', 'bg-amber-500');
+                addLog('⏸️ หยุดการทำงานชั่วคราว', 'text-amber-700');
+            }
+        }
+
+        function stepSimulation() {
+            if (state.commands.length === 0) return;
+            if (!state.running) {
+                state.running = true;
+                state.currentCmdIndex = 0;
+                state.cmdProgress = 0;
+                state.cmdStartState = null;
+                state.activeSubQueue = [];
+            }
+            state.paused = false;
+            updatePhysics(0.18);
+            state.paused = true;
+            setStatus('โหมดทีละขั้น', 'bg-indigo-500');
+        }
+
+        function triggerRetry(reason) {
+            state.retryCount++;
+            state.violationCooldown = 2.0;
+            addLog(`🔄 RETRY ครั้งที่ ${state.retryCount}: ${reason} (เวลาไม่หยุด)`, 'text-orange-600 font-bold');
+            showViolationBanner('บังคับ RETRY! กลับจุด START', `${reason} (เวลาการแข่งขันเดินต่อเนื่อง)`);
+
+            resetRobotPose(true);
+            state.currentCmdIndex = 0;
+            state.cmdProgress = 0;
+            state.cmdStartState = null;
+            state.activeSubQueue = [];
+            updateScoreboard();
+        }
+
+        function setSimSpeed(spd) {
+            state.simSpeed = spd;
+            [1, 2, 3].forEach(s => {
+                const btn = document.getElementById(`spd${s}`);
+                btn.className = (s === spd)
+                    ? 'px-2 py-1 rounded bg-red-600 text-white font-semibold shadow-sm'
+                    : 'px-2 py-1 rounded text-slate-600 hover:text-slate-900 font-medium';
+            });
+        }
+
+        function isPointOnBlackLine(x, y) {
+            if (x < 0 || x > FIELD_W || y < 0 || y > FIELD_H) return true;
+            const col = Math.floor(x / TILE_SIZE);
+            const row = Math.floor(y / TILE_SIZE);
+            if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return true;
+
+            const cell = CELL_BORDERS[row][col];
+            const lx = x - col * TILE_SIZE;
+            const ly = y - row * TILE_SIZE;
+            const halfLine = LINE_W / 2;
+
+            if (cell.t && ly <= halfLine) return true;
+            if (cell.b && ly >= TILE_SIZE - halfLine) return true;
+            if (cell.l && lx <= halfLine) return true;
+            if (cell.r && lx >= TILE_SIZE - halfLine) return true;
+            return false;
+        }
+
+        function normalizeAngle(a) {
+            while (a > Math.PI) a -= Math.PI * 2;
+            while (a < -Math.PI) a += Math.PI * 2;
+            return a;
+        }
+
+        function evaluateSensorsAndRules(dt) {
+            const r = state.robot;
+            const cos = Math.cos(r.angle);
+            const sin = Math.sin(r.angle);
+
+            scanFrontCan();
+
+            const frontDist = r.length / 2 - 5;
+            const offsets = [-70, -35, 0, 35, 70];
+            let anyFrontBlack = false;
+
+            offsets.forEach((lat, idx) => {
+                const sx = r.x + cos * frontDist - sin * lat;
+                const sy = r.y + sin * frontDist + cos * lat;
+                const onBlack = isPointOnBlackLine(sx, sy);
+                r.sensors[idx] = onBlack;
+                if (onBlack) anyFrontBlack = true;
+            });
+
+            const margin = 80;
+            if (r.x < margin || r.x > FIELD_W - margin || r.y < margin || r.y > FIELD_H - margin) {
+                triggerRetry('หุ่นยนต์ชนขอบสนาม / หลุดออกจากสนาม');
+                return;
+            }
+
+            const br = FIELD_FEATURES.bridge;
+            r.onBridge = (r.x >= br.x && r.x <= br.x + br.w && r.y >= br.y && r.y <= br.y + br.h);
+            if (r.onBridge) {
+                if (r.x < br.flatX) r.zElevation = ((r.x - br.rampUpX) / 300) * br.height;
+                else if (r.x <= br.rampDownX) r.zElevation = br.height;
+                else r.zElevation = ((br.endX - r.x) / 300) * br.height;
+            } else {
+                r.zElevation = 0;
+            }
+
+            const sb = FIELD_FEATURES.speedBump;
+            r.onBump = (r.x >= sb.x && r.x <= sb.x + sb.w && r.y >= sb.y && r.y <= sb.y + sb.h);
+
+            let chassisTouches = 0;
+            const hw = r.width / 2 - 14;
+            const hl = r.length / 2 - 14;
+            const checkPts = [
+                [hl, -hw], [hl, hw], [-hl, -hw], [-hl, hw],
+                [0, -hw], [0, hw], [hl, 0], [-hl, 0]
+            ];
+            checkPts.forEach(([px, py]) => {
+                const wx = r.x + cos * px - sin * py;
+                const wy = r.y + sin * px + cos * py;
+                if (isPointOnBlackLine(wx, wy)) chassisTouches++;
+            });
+
+            const touchingBlack = !r.onBridge && (chassisTouches > 0 || anyFrontBlack);
+
+            if (touchingBlack && state.running && !state.paused) {
+                state.lineTouchTime += dt;
+                showLineWarning(state.lineTouchTime);
+                if (state.lineTouchTime >= 3.0) {
+                    triggerRetry('หุ่นยนต์สัมผัส/ทับเส้นสีดำนานเกิน 3 วินาที');
+                }
+            } else {
+                state.lineTouchTime = Math.max(0, state.lineTouchTime - dt * 2);
+                if (state.lineTouchTime <= 0.05) hideLineWarning();
+            }
+
+            FIELD_FEATURES.checkpoints.forEach(cp => {
+                if (!cp.visited) {
+                    const dist = Math.hypot(r.x - cp.x, r.y - cp.y);
+                    if (dist <= 95) {
+                        cp.visited = true;
+                        addLog(`🚩 ผ่านจุด Checkpoint ${cp.id + 1} สำเร็จ! (+10 คะแนน)`, 'text-amber-700 font-bold');
+                        updateScoreboard();
+                    }
+                }
+            });
+        }
+
+        function executeSingleCommandStep(cmd, dt) {
+            const r = state.robot;
+            const obstacleFactor = r.onBump ? 0.6 : (r.onBridge ? 0.85 : 1.0);
+            const baseSpeedMmPerSec = 420;
+            const turnSpeedRadPerSec = Math.PI * 1.6;
+
+            if (cmd.type === 'move_to_point') {
+                const dx = cmd.params.x - r.x;
+                const dy = cmd.params.y - r.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist <= 4) {
+                    r.x = cmd.params.x;
+                    r.y = cmd.params.y;
+                    return true;
+                }
+                const desiredAngle = Math.atan2(dy, dx);
+                const angleDiff = normalizeAngle(desiredAngle - r.angle);
+
+                if (Math.abs(angleDiff) > 0.06) {
+                    const rotStep = Math.min(turnSpeedRadPerSec * dt, Math.abs(angleDiff));
+                    r.angle += Math.sign(angleDiff) * rotStep;
+                    return false;
+                } else {
+                    r.angle = desiredAngle;
+                    const spd = ((cmd.params.speed || 80) / 100) * baseSpeedMmPerSec * obstacleFactor;
+                    const moveStep = Math.min(spd * dt, dist);
+                    r.x += Math.cos(r.angle) * moveStep;
+                    r.y += Math.sin(r.angle) * moveStep;
+                    return dist - moveStep <= 3;
+                }
+
+            } else if (cmd.type === 'face_angle') {
+                const angleDiff = normalizeAngle(cmd.params.angle - r.angle);
+                if (Math.abs(angleDiff) <= 0.04) {
+                    r.angle = cmd.params.angle;
+                    return true;
+                }
+                const rotStep = Math.min(turnSpeedRadPerSec * dt, Math.abs(angleDiff));
+                r.angle += Math.sign(angleDiff) * rotStep;
+                return false;
+
+            } else if (cmd.type === 'grid_move' || cmd.type === 'forward_cells' || cmd.type === 'backward_cells') {
+                const dir = cmd.type === 'backward_cells' ? -1 : 1;
+                const targetDist = cmd.params.cells * TILE_SIZE;
+                const spd = ((cmd.params.speed || 75) / 100) * baseSpeedMmPerSec * obstacleFactor;
+                const step = Math.min(spd * dt, targetDist - state.cmdProgress);
+
+                r.x += Math.cos(r.angle) * step * dir;
+                r.y += Math.sin(r.angle) * step * dir;
+
+                if (cmd.type === 'grid_move') {
+                    const col = Math.max(0, Math.min(COLS - 1, Math.floor(r.x / TILE_SIZE)));
+                    const row = Math.max(0, Math.min(ROWS - 1, Math.floor(r.y / TILE_SIZE)));
+                    const safePt = getSafeCellCenter(col, row);
+                    const cos = Math.cos(r.angle);
+                    const sin = Math.sin(r.angle);
+                    if (Math.abs(cos) > 0.9) {
+                        r.y += (safePt.y - r.y) * Math.min(1, dt * 8);
+                    } else if (Math.abs(sin) > 0.9) {
+                        r.x += (safePt.x - r.x) * Math.min(1, dt * 8);
+                    }
+                }
+
+                state.cmdProgress += step;
+                if (state.cmdProgress >= targetDist - 0.5) {
+                    const col = Math.max(0, Math.min(COLS - 1, Math.floor(r.x / TILE_SIZE)));
+                    const row = Math.max(0, Math.min(ROWS - 1, Math.floor(r.y / TILE_SIZE)));
+                    const safePt = getSafeCellCenter(col, row);
+                    r.x = safePt.x;
+                    r.y = safePt.y;
+                    return true;
+                }
+                return false;
+
+            } else if (cmd.type === 'turn_left' || cmd.type === 'turn_right' || cmd.type === 'turn_180') {
+                const dir = cmd.type === 'turn_left' ? -1 : 1;
+                const targetRad = ((cmd.params.deg || 90) * Math.PI) / 180;
+                const stepRad = Math.min(turnSpeedRadPerSec * dt, targetRad - state.cmdProgress);
+                r.angle += stepRad * dir;
+                state.cmdProgress += stepRad;
+                return state.cmdProgress >= targetRad - 0.005;
+
+            } else if (cmd.type === 'lift') {
+                const targetH = cmd.params.height;
+                const diff = targetH - r.liftHeight;
+                const liftSpd = 210 * dt;
+                if (Math.abs(diff) <= liftSpd) {
+                    r.liftHeight = targetH;
+                    return true;
+                } else {
+                    r.liftHeight += Math.sign(diff) * liftSpd;
+                    return false;
+                }
+
+            } else if (cmd.type === 'slide_arm') {
+                const targetOffset = Math.max(-65, Math.min(65, cmd.params.offset || 0));
+                const diff = targetOffset - r.armSlideOffset;
+                const slideSpd = 220 * dt; // 220 mm/s lateral rail speed
+                if (Math.abs(diff) <= slideSpd) {
+                    r.armSlideOffset = targetOffset;
+                    return true;
+                } else {
+                    r.armSlideOffset += Math.sign(diff) * slideSpd;
+                    return false;
+                }
+
+            } else if (cmd.type === 'open_gripper') {
+                executeOpenGripper();
+                return true;
+
+            } else if (cmd.type === 'grab') {
+                executeGripperGrab();
+                return true;
+
+            } else if (cmd.type === 'release') {
+                executeGripperRelease();
+                return true;
+
+            } else if (cmd.type === 'store_cargo') {
+                executeStoreCargo();
+                return true;
+
+            } else if (cmd.type === 'retrieve_cargo') {
+                executeRetrieveCargo(cmd.params.colorFilter || 'any');
+                return true;
+            }
+            return true;
+        }
+
+        function updatePhysics(rawDt) {
+            const r = state.robot;
+
+            const targetGrip = r.gripperClosed ? 1 : 0;
+            r.gripperAnim += (targetGrip - r.gripperAnim) * Math.min(1, rawDt * 14);
+
+            // Smoothly animate rotary turntable rotation
+            const rotDiff = normalizeAngle(r.targetTurntableAngle - r.turntableAngle);
+            r.turntableAngle += rotDiff * Math.min(1, rawDt * 10);
+
+            if (state.violationCooldown > 0) {
+                state.violationCooldown = Math.max(0, state.violationCooldown - rawDt);
+                if (state.violationCooldown === 0) hideViolationBanner();
+            }
+
+            if (!state.running || state.paused) return;
+
+            const dt = rawDt * state.simSpeed;
+            state.timeRemaining = Math.max(0, state.timeRemaining - dt);
+            state.elapsedTime += dt;
+
+            if (state.timeRemaining <= 0) {
+                state.running = false;
+                setStatus('หมดเวลาการแข่งขัน (3:00)', 'bg-red-600');
+                addLog('⏱️ หมดเวลา 3 นาที สิ้นสุดการแข่งขัน!', 'text-red-600 font-bold');
+                updateScoreboard();
+                return;
+            }
+
+            if (state.currentCmdIndex >= 0 && state.currentCmdIndex < state.commands.length) {
+                const topCmd = state.commands[state.currentCmdIndex];
+
+                if (!state.cmdStartState) {
+                    state.cmdStartState = { x: r.x, y: r.y, angle: r.angle };
+                    renderCommandBlocks();
+
+                    const expanded = expandMacroCommand(topCmd);
+                    if (expanded !== null) {
+                        state.activeSubQueue = expanded;
+                    }
+                }
+
+                let topCmdDone = false;
+
+                if (state.activeSubQueue.length > 0) {
+                    const subCmd = state.activeSubQueue[0];
+                    const subDone = executeSingleCommandStep(subCmd, dt);
+                    if (subDone) {
+                        state.activeSubQueue.shift();
+                        state.cmdProgress = 0;
+                        if (state.activeSubQueue.length === 0) topCmdDone = true;
+                    }
+                } else {
+                    const isMacro = ['nav_to_slot', 'collect_all_6_cans', 'fn_sort_by_color', 'fn_deliver_color', 'sort_red_or_store', 'deliver_all_cargo', 'cp_and_return_start'].includes(topCmd.type);
+                    topCmdDone = isMacro ? true : executeSingleCommandStep(topCmd, dt);
+                }
+
+                // Sync held can with sliding gripper tip & 6-slot rotary turntable cans with robot pose
+                if (r.heldCanId !== null) {
+                    const heldCan = state.cans.find(c => c.id === r.heldCanId);
+                    if (heldCan) {
+                        const tip = getGripperTipWorldPos();
+                        heldCan.x = tip.x;
+                        heldCan.y = tip.y;
+                        heldCan.z = r.liftHeight;
+                    }
+                }
+                const trayCenterX = r.x - Math.cos(r.angle) * 20;
+                const trayCenterY = r.y - Math.sin(r.angle) * 20;
+                r.cargoSlots.forEach((cid, idx) => {
+                    if (cid === null) return;
+                    const storedCan = state.cans.find(c => c.id === cid);
+                    if (storedCan) {
+                        const slotAngle = r.angle + r.turntableAngle + idx * (Math.PI * 2 / 6);
+                        const orbitR = 38;
+                        storedCan.x = trayCenterX + Math.cos(slotAngle) * orbitR;
+                        storedCan.y = trayCenterY + Math.sin(slotAngle) * orbitR;
+                        storedCan.z = 55;
+                    }
+                });
+
+                const lastPt = state.trail[state.trail.length - 1];
+                if (!lastPt || Math.hypot(r.x - lastPt.x, r.y - lastPt.y) > 12) {
+                    state.trail.push({ x: r.x, y: r.y });
+                }
+
+                if (topCmdDone) {
+                    state.currentCmdIndex++;
+                    state.cmdProgress = 0;
+                    state.cmdStartState = null;
+                    state.activeSubQueue = [];
+                    renderCommandBlocks();
+
+                    if (state.currentCmdIndex >= state.commands.length) {
+                        state.running = false;
+                        setStatus('จบภารกิจ (หยุดนิ่ง)', 'bg-emerald-600');
+                        addLog('🏁 หุ่นยนต์เก็บครบ 6 กระป๋อง 3 จุด และนำส่งครบทุกสีเรียบร้อยแล้ว!', 'text-red-700 font-bold');
+                        updateScoreboard();
+                    }
+                }
+            }
+
+            evaluateSensorsAndRules(dt);
+            updateTelemetryUI();
+            updateTimerUI();
+        }
+
+        // ============================================================================
+        // SCORING & UI UPDATES
+        // ============================================================================
+        function updateScoreboard() {
+            let cpScore = 0;
+            FIELD_FEATURES.checkpoints.forEach((cp, idx) => {
+                const badge = document.getElementById(`cpBadge${idx}`);
+                if (cp.visited) {
+                    cpScore += 10;
+                    badge.textContent = `CP ${idx + 1}: ผ่านแล้ว (+10)`;
+                    badge.className = 'flex-1 text-center py-0.5 rounded bg-amber-100 border border-amber-300 text-[10px] text-amber-800 font-bold';
+                } else {
+                    badge.textContent = `CP ${idx + 1}: รอผ่าน`;
+                    badge.className = 'flex-1 text-center py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-500 font-medium';
+                }
+            });
+
+            let greenOk = 0, yellowOk = 0, redOk = 0, dropped = 0;
+            state.cans.forEach(c => {
+                if (c.status === 'scored') {
+                    if (c.color === 'green') greenOk++;
+                    if (c.color === 'yellow') yellowOk++;
+                    if (c.color === 'red') redOk++;
+                } else if (c.status === 'dropped') {
+                    dropped++;
+                }
+            });
+            const cansScore = (greenOk + yellowOk + redOk) * 10;
+
+            const r = state.robot;
+            const sz = FIELD_FEATURES.startZone;
+            const inStart = (r.x >= sz.x && r.x <= sz.x + sz.w && r.y >= sz.y && r.y <= sz.y + sz.h);
+            const hasDoneMission = (cpScore > 0 || cansScore > 0);
+            const isStopped = !state.running || state.paused;
+            const startScore = (inStart && hasDoneMission && isStopped) ? 20 : 0;
+
+            const total = cpScore + cansScore + startScore;
+
+            document.getElementById('headerScoreDisplay').textContent = total;
+            document.getElementById('scoreCpText').textContent = `${cpScore} / 20`;
+            document.getElementById('scoreCansText').textContent = `${cansScore} / 60`;
+            document.getElementById('canScoreGreen').textContent = `${greenOk}/2`;
+            document.getElementById('canScoreYellow').textContent = `${yellowOk}/2`;
+            document.getElementById('canScoreRed').textContent = `${redOk}/2`;
+            document.getElementById('scoreStartText').textContent = `${startScore} / 20`;
+            document.getElementById('retryCountText').textContent = `${state.retryCount} ครั้ง`;
+            document.getElementById('droppedCountText').textContent = `${dropped} ชิ้น`;
+            document.getElementById('elapsedTimeText').textContent = `${state.elapsedTime.toFixed(1)} วิ`;
+
+            const medalEl = document.getElementById('medalBadge');
+            if (total >= 80) {
+                medalEl.textContent = '🥇 เหรียญทอง (80+)';
+                medalEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
+            } else if (total >= 70) {
+                medalEl.textContent = '🥈 เหรียญเงิน (70-79)';
+                medalEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700 border border-slate-300';
+            } else if (total >= 60) {
+                medalEl.textContent = '🥉 เหรียญทองแดง (60-69)';
+                medalEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-300';
+            } else {
+                medalEl.textContent = 'ยังไม่ถึงเกณฑ์เหรียญ';
+                medalEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200';
+            }
+        }
+
+        function getCardinalHeadingName(rad) {
+            const deg = ((Math.round((rad * 180) / Math.PI) % 360) + 360) % 360;
+            if (deg >= 315 || deg < 45) return 'ตะวันออก';
+            if (deg >= 45 && deg < 135) return 'ใต้';
+            if (deg >= 135 && deg < 225) return 'ตะวันตก';
+            return 'เหนือ';
+        }
+
+        function updateTelemetryUI() {
+            const r = state.robot;
+            const headingStr = getCardinalHeadingName(r.angle);
+            document.getElementById('robotPosText').textContent = `X:${Math.round(r.x)} Y:${Math.round(r.y)} (${headingStr})`;
+            document.getElementById('liftHeightText').textContent = `${Math.round(r.liftHeight)} มม.`;
+            const slideSign = r.armSlideOffset > 0 ? '+' : '';
+            document.getElementById('armSlideText').textContent = `${slideSign}${Math.round(r.armSlideOffset)} มม.`;
+
+            // Internal Rotary Turntable Carousel UI (6 Color-Indexed Slots)
+            const totalStored = getCargoCount();
+            document.getElementById('cargoCountBadge').textContent = `${totalStored} / 6 ใบ`;
+            const cargoContainer = document.getElementById('cargoSlotsUI');
+            const slotColorLabels = ['เขียว #1', 'เขียว #2', 'เหลือง #3', 'เหลือง #4', 'แดง #5', 'แดง #6'];
+            const slotBorderHints = [
+                'border-emerald-300 text-emerald-700',
+                'border-emerald-300 text-emerald-700',
+                'border-amber-300 text-amber-700',
+                'border-amber-300 text-amber-700',
+                'border-red-300 text-red-700',
+                'border-red-300 text-red-700'
+            ];
+
+            let slotsHtml = '';
+            for (let i = 0; i < MAX_CARGO_CAPACITY; i++) {
+                const cid = r.cargoSlots[i];
+                if (cid !== null) {
+                    const c = state.cans.find(item => item.id === cid);
+                    const cInfo = COLORS[c.color];
+                    const bgClass = c.color === 'green' ? 'bg-emerald-100 border-emerald-500 text-emerald-950' :
+                                    c.color === 'yellow' ? 'bg-amber-100 border-amber-500 text-amber-950' :
+                                    'bg-red-100 border-red-500 text-red-950';
+                    slotsHtml += `
+                        <div class="${bgClass} border rounded-md py-1 px-1 text-center text-[10px] font-bold flex items-center justify-center gap-1 shadow-xs">
+                            <span class="w-2.5 h-2.5 rounded-full inline-block border border-slate-700 shrink-0" style="background:${cInfo.fill}"></span>
+                            <span class="truncate">${slotColorLabels[i]}</span>
+                        </div>
+                    `;
+                } else {
+                    slotsHtml += `<div class="bg-white border border-dashed ${slotBorderHints[i]} rounded-md py-1 px-1 text-center text-[10px] opacity-75 font-medium truncate">${slotColorLabels[i]}: ว่าง</div>`;
+                }
+            }
+            cargoContainer.innerHTML = slotsHtml;
+
+            // Object Color Sensor UI
+            const dot = document.getElementById('colorSensorDot');
+            const cText = document.getElementById('colorSensorText');
+            const hBadge = document.getElementById('colorTargetHeightBadge');
+
+            if (r.detectedColor && COLORS[r.detectedColor]) {
+                const cInfo = COLORS[r.detectedColor];
+                dot.style.backgroundColor = cInfo.fill;
+                dot.style.borderColor = cInfo.dark;
+                cText.textContent = `ตรวจพบ: กระป๋อง${cInfo.name}`;
+                cText.className = 'text-xs font-bold text-slate-900';
+                hBadge.textContent = `เป้า: ${cInfo.height} มม.`;
+                hBadge.className = 'px-2 py-0.5 rounded bg-red-100 text-red-700 border border-red-200 font-mono text-[10px] font-bold';
+            } else {
+                dot.style.backgroundColor = '#e2e8f0';
+                dot.style.borderColor = '#cbd5e1';
+                cText.textContent = 'ไม่มีวัตถุหน้ามือคีบ';
+                cText.className = 'text-xs font-semibold text-slate-500';
+                hBadge.textContent = 'เป้า: - มม.';
+                hBadge.className = 'px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-mono text-[10px] font-bold';
+            }
+
+            if (r.heldCanId !== null) {
+                const can = state.cans.find(c => c.id === r.heldCanId);
+                document.getElementById('gripperStateText').textContent = `คีบ${COLORS[can.color].name}`;
+                document.getElementById('gripperStateText').className = 'text-xs font-bold text-emerald-600 mt-0.5';
+            } else {
+                document.getElementById('gripperStateText').textContent = r.gripperClosed ? 'หนีบ (ว่าง)' : 'อ้า (ว่าง)';
+                document.getElementById('gripperStateText').className = 'text-xs font-bold text-slate-700 mt-0.5';
+            }
+
+            const surfEl = document.getElementById('surfaceStateText');
+            if (r.onBridge) {
+                surfEl.textContent = `สะพาน (+${Math.round(r.zElevation)}มม.)`;
+                surfEl.className = 'text-xs font-bold text-amber-600 mt-0.5';
+            } else if (r.onBump) {
+                surfEl.textContent = 'ลูกระนาด';
+                surfEl.className = 'text-xs font-bold text-orange-600 mt-0.5';
+            } else {
+                surfEl.textContent = 'พื้นสีขาว';
+                surfEl.className = 'text-xs font-bold text-slate-700 mt-0.5';
+            }
+
+            let binStr = '';
+            r.sensors.forEach((active, i) => {
+                binStr += active ? '1' : '0';
+                const led = document.getElementById(`sen${i}`);
+                led.className = active
+                    ? 'w-4 h-4 rounded-full bg-red-600 border-2 border-red-200 shadow-sm shadow-red-500/50 transition-all'
+                    : 'w-4 h-4 rounded-full bg-slate-200 border-2 border-slate-300 transition-all';
+            });
+            document.getElementById('sensorBinaryText').textContent = binStr;
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(state.timeRemaining / 60);
+            const secs = (state.timeRemaining % 60).toFixed(1).padStart(4, '0');
+            const timerEl = document.getElementById('timerDisplay');
+            timerEl.textContent = `0${mins}:${secs}`;
+            timerEl.className = state.timeRemaining < 30
+                ? 'text-base sm:text-lg font-bold text-red-600 animate-pulse'
+                : 'text-base sm:text-lg font-bold text-red-600';
+            document.getElementById('elapsedTimeText').textContent = `${state.elapsedTime.toFixed(1)} วิ`;
+        }
+
+        function setStatus(text, dotClass) {
+            document.getElementById('statusText').textContent = text;
+            document.getElementById('statusIndicator').className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
+        }
+
+        function showLineWarning(sec) {
+            const pill = document.getElementById('lineWarningPill');
+            pill.classList.remove('hidden');
+            document.getElementById('lineTouchTimerText').textContent = `${sec.toFixed(1)}s / 3.0s`;
+        }
+
+        function hideLineWarning() {
+            document.getElementById('lineWarningPill').classList.add('hidden');
+        }
+
+        function showViolationBanner(title, desc) {
+            const b = document.getElementById('violationBanner');
+            document.getElementById('violationTitle').textContent = title;
+            document.getElementById('violationDesc').textContent = desc;
+            b.classList.remove('hidden');
+        }
+
+        function hideViolationBanner() {
+            document.getElementById('violationBanner').classList.add('hidden');
+        }
+
+        function addLog(msg, colorClass = 'text-slate-700') {
+            const container = document.getElementById('logContainer');
+            const timeTag = `[${state.elapsedTime.toFixed(1)}s]`;
+            const div = document.createElement('div');
+            div.className = colorClass;
+            div.textContent = `${timeTag} ${msg}`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = '';
+        }
+
+        function openRulesModal() { document.getElementById('rulesModal').classList.remove('hidden'); }
+        function closeRulesModal() { document.getElementById('rulesModal').classList.add('hidden'); }
+
+        // ============================================================================
+        // 2D / 2.5D RENDERING ENGINE (WHITE & RED ROBOTICS THEME)
+        // ============================================================================
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvasWrapper');
+            canvas.width = wrapper.clientWidth - 20;
+            canvas.height = wrapper.clientHeight - 20;
+        }
+
+        function toggleViewMode() {
+            state.view25D = !state.view25D;
+            document.getElementById('btnViewMode').innerHTML = state.view25D
+                ? '<span>📐 2.5D Isometric</span>'
+                : '<span>🗺️ 2D Top-Down</span>';
+        }
+
+        function adjustZoom(delta) {
+            state.zoom = Math.max(0.5, Math.min(2.2, state.zoom + delta));
+            document.getElementById('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+        }
+
+        function resetView() {
+            state.zoom = 1.0;
+            state.panX = 0;
+            state.panY = 0;
+            document.getElementById('zoomLabel').textContent = '100%';
+        }
+
+        function screenToField(sx, sy) {
+            const pad = 36;
+            const scaleX = (canvas.width - pad * 2) / FIELD_W;
+            const scaleY = (canvas.height - pad * 2) / FIELD_H;
+            const baseScale = Math.min(scaleX, scaleY) * state.zoom;
+
+            const originX = (canvas.width - FIELD_W * baseScale) / 2 + state.panX;
+            const originY = (canvas.height - FIELD_H * baseScale) / 2 + state.panY;
+
+            return {
+                x: (sx - originX) / baseScale,
+                y: (sy - originY) / baseScale,
+                scale: baseScale,
+                originX,
+                originY
+            };
+        }
+
+        function renderField() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const { scale, originX, originY } = screenToField(0, 0);
+            ctx.save();
+            ctx.translate(originX, originY);
+            ctx.scale(scale, scale);
+
+            // 1. Outer Field Frame
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(-52, -52, FIELD_W + 104, FIELD_H + 104);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(-44, -44, FIELD_W + 88, FIELD_H + 88);
+
+            // 2. Crisp White Field Base (2400 x 1200 mm)
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, FIELD_W, FIELD_H);
+
+            // 3. Subtle 300x300mm Tile Grid Joints
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            for (let c = 1; c < COLS; c++) {
+                ctx.beginPath();
+                ctx.moveTo(c * TILE_SIZE, 0);
+                ctx.lineTo(c * TILE_SIZE, FIELD_H);
+                ctx.stroke();
+            }
+            for (let r = 1; r < ROWS; r++) {
+                ctx.beginPath();
+                ctx.moveTo(0, r * TILE_SIZE);
+                ctx.lineTo(FIELD_W, r * TILE_SIZE);
+                ctx.stroke();
+            }
+
+            // 4. START Zone (Bottom-Left Red Square 300x300)
+            const sz = FIELD_FEATURES.startZone;
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(sz.x, sz.y, sz.w, sz.h);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 42px Prompt, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('START', sz.x + sz.w / 2, sz.y + sz.h / 2);
+
+            // 5. Checkpoints
+            FIELD_FEATURES.checkpoints.forEach((cp, i) => {
+                ctx.beginPath();
+                ctx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
+                ctx.fillStyle = cp.visited ? '#10b981' : '#facc15';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = cp.visited ? '#047857' : '#ca8a04';
+                ctx.stroke();
+
+                ctx.fillStyle = '#422006';
+                ctx.font = 'bold 20px Prompt, sans-serif';
+                ctx.fillText(`CP${i + 1}`, cp.x, cp.y + 42);
+            });
+
+            // 6. Speed Bump Tile (ลูกระนาด 7 แถบสีดำ เต็มความสูงช่อง 4,0 ตามภาพ)
+            const sb = FIELD_FEATURES.speedBump;
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(sb.x + 10, sb.y + 4, sb.w - 20, sb.h - 14);
+            const spacing = (sb.w - 30) / (sb.bars + 1);
+            for (let b = 1; b <= sb.bars; b++) {
+                const bx = sb.x + 15 + b * spacing;
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(bx - 6, sb.y + 4, 12, sb.h - 14);
+                if (state.view25D) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillRect(bx - 2, sb.y + 4, 3, sb.h - 14);
+                }
+            }
+
+            // 7. Bridge
+            const br = FIELD_FEATURES.bridge;
+            const gradUp = ctx.createLinearGradient(br.rampUpX, 0, br.flatX, 0);
+            gradUp.addColorStop(0, '#e2e8f0');
+            gradUp.addColorStop(1, '#94a3b8');
+            ctx.fillStyle = gradUp;
+            ctx.fillRect(br.rampUpX, br.y + 10, 300, br.h - 20);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(br.flatX, br.y + 10, 300, br.h - 20);
+
+            const gradDown = ctx.createLinearGradient(br.rampDownX, 0, br.endX, 0);
+            gradDown.addColorStop(0, '#94a3b8');
+            gradDown.addColorStop(1, '#e2e8f0');
+            ctx.fillStyle = gradDown;
+            ctx.fillRect(br.rampDownX, br.y + 10, 300, br.h - 20);
+
+            if (state.view25D) {
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.moveTo(br.rampUpX, br.y + br.h - 10);
+                ctx.lineTo(br.flatX, br.y + br.h - 10 + 18);
+                ctx.lineTo(br.rampDownX, br.y + br.h - 10 + 18);
+                ctx.lineTo(br.endX, br.y + br.h - 10);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px Prompt, sans-serif';
+            ctx.fillText('สะพาน (สูง 50 มม.)', br.flatX + 150, br.y + br.h / 2);
+
+            // 8. 20mm Black Boundary Lines
+            ctx.fillStyle = '#0f172a';
+            const halfLine = LINE_W / 2;
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = CELL_BORDERS[r][c];
+                    const cx = c * TILE_SIZE;
+                    const cy = r * TILE_SIZE;
+                    if (cell.t) ctx.fillRect(cx - halfLine, cy - halfLine, TILE_SIZE + LINE_W, LINE_W);
+                    if (cell.b) ctx.fillRect(cx - halfLine, cy + TILE_SIZE - halfLine, TILE_SIZE + LINE_W, LINE_W);
+                    if (cell.l) ctx.fillRect(cx - halfLine, cy - halfLine, LINE_W, TILE_SIZE + LINE_W);
+                    if (cell.r) ctx.fillRect(cx + TILE_SIZE - halfLine, cy - halfLine, LINE_W, TILE_SIZE + LINE_W);
+                }
+            }
+
+            // 9. Pick-up Pads
+            FIELD_FEATURES.pickupPads.forEach(pad => {
+                const extrudeY = state.view25D ? -14 : 0;
+                if (state.view25D) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillRect(pad.x, pad.y + extrudeY, pad.w, pad.h - extrudeY);
+                }
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(pad.x, pad.y + extrudeY, pad.w, pad.h);
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(pad.x, pad.y + extrudeY, pad.w, pad.h);
+
+                pad.slots.forEach(s => {
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y + extrudeY, 30, 0, Math.PI * 2);
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fill();
+                });
+            });
+
+            // 10. Drop-off Pedestals
+            FIELD_FEATURES.pedestals.forEach(ped => {
+                const cInfo = COLORS[ped.color];
+                const extrudeY = state.view25D ? -(ped.height * 0.28) : 0;
+
+                if (state.view25D) {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(ped.x, ped.y + extrudeY, ped.w, ped.h - extrudeY);
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(ped.x, ped.y + extrudeY, ped.w, ped.h - extrudeY);
+                }
+
+                ctx.fillStyle = cInfo.fill;
+                ctx.fillRect(ped.x, ped.y + extrudeY, ped.w, ped.h);
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(ped.x, ped.y + extrudeY, ped.w, ped.h);
+
+                ctx.fillStyle = ped.color === 'yellow' ? '#1e293b' : '#ffffff';
+                ctx.font = 'bold 20px Prompt, sans-serif';
+                ctx.fillText(ped.label, ped.x + ped.w / 2, ped.y + ped.h / 2 + extrudeY);
+            });
+
+            // 11. Robot Path Trail
+            if (state.trail.length > 1) {
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.32)';
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                let started = false;
+                state.trail.forEach(pt => {
+                    if (!pt) { started = false; return; }
+                    if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+                    else { ctx.lineTo(pt.x, pt.y); }
+                });
+                ctx.stroke();
+            }
+
+            // 12. Draw Cans resting on field / pedestals
+            state.cans.filter(c => c.status !== 'held' && c.status !== 'stored').forEach(can => drawCan(can));
+
+            // 13. Draw Robot (with 6-Slot Internal Cargo Bay visualization)
+            drawRobot();
+
+            // 14. Draw Held Can in Front Gripper
+            if (state.robot.heldCanId !== null) {
+                const heldCan = state.cans.find(c => c.id === state.robot.heldCanId);
+                if (heldCan) drawCan(heldCan);
+            }
+
+            ctx.restore();
+        }
+
+        function drawCan(can) {
+            const cInfo = COLORS[can.color];
+            const zShift = state.view25D ? -(can.z * 0.28) : 0;
+            const cylHeight = state.view25D ? 32 : 0;
+
+            ctx.save();
+            ctx.translate(can.x, can.y + zShift);
+
+            ctx.beginPath();
+            ctx.ellipse(4, 6, can.radius, can.radius * 0.85, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+            ctx.fill();
+
+            if (state.view25D) {
+                ctx.fillStyle = cInfo.dark;
+                ctx.fillRect(-can.radius, -cylHeight, can.radius * 2, cylHeight);
+                ctx.beginPath();
+                ctx.arc(0, 0, can.radius, 0, Math.PI);
+                ctx.fill();
+            }
+
+            ctx.beginPath();
+            ctx.arc(0, -cylHeight, can.radius, 0, Math.PI * 2);
+            ctx.fillStyle = cInfo.fill;
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(0, -cylHeight, can.radius * 0.65, 0, Math.PI * 2);
+            ctx.strokeStyle = cInfo.light;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            if (can.status === 'scored') {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 22px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('✓', 0, -cylHeight);
+            }
+
+            ctx.restore();
+        }
+
+        function drawRobot() {
+            const r = state.robot;
+            const zShift = state.view25D ? -(r.zElevation * 0.28) : 0;
+
+            ctx.save();
+            ctx.translate(r.x, r.y + zShift);
+            ctx.rotate(r.angle);
+
+            // Chassis Drop Shadow
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+            ctx.beginPath();
+            ctx.roundRect(-r.length / 2 + 8, -r.width / 2 + 10, r.length, r.width, 18);
+            ctx.fill();
+
+            // Drive Wheels
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-45, -r.width / 2 - 10, 80, 14);
+            ctx.fillRect(-45, r.width / 2 - 4, 80, 14);
+
+            // Main White Chassis with Red Racing Border
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.roundRect(-r.length / 2, -r.width / 2, r.length, r.width, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            // Red Center Deck Housing for Rotary Turntable
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.roundRect(-84, -76, 134, 152, 14);
+            ctx.fill();
+            ctx.strokeStyle = '#991b1b';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Rotary Color-Indexed Turntable Carousel (ถาดหมุนเรียงตามสี 6 ช่อง)
+            const trayCenterX = -20;
+            const trayCenterY = 0;
+            const trayRadius = 56;
+
+            ctx.save();
+            ctx.translate(trayCenterX, trayCenterY);
+            ctx.rotate(r.turntableAngle);
+
+            // Rotating Turntable Disc
+            ctx.beginPath();
+            ctx.arc(0, 0, trayRadius, 0, Math.PI * 2);
+            ctx.fillStyle = '#450a0a';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#fca5a5';
+            ctx.stroke();
+
+            // Hub Center Cap & Spokes
+            ctx.beginPath();
+            ctx.arc(0, 0, 14, 0, Math.PI * 2);
+            ctx.fillStyle = '#dc2626';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            const slotRingColors = ['#10b981', '#10b981', '#facc15', '#facc15', '#ef4444', '#ef4444'];
+            for (let idx = 0; idx < MAX_CARGO_CAPACITY; idx++) {
+                const ang = idx * (Math.PI * 2 / 6);
+                const sx = Math.cos(ang) * 36;
+                const sy = Math.sin(ang) * 36;
+
+                // Color-coded slot ring on turntable
+                ctx.beginPath();
+                ctx.arc(sx, sy, 15.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#1e293b';
+                ctx.fill();
+                ctx.strokeStyle = slotRingColors[idx];
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+
+                // Draw stored can inside the turntable slot if occupied
+                const storedCanId = r.cargoSlots[idx];
+                if (storedCanId !== null) {
+                    const sc = state.cans.find(c => c.id === storedCanId);
+                    if (sc) {
+                        const cInfo = COLORS[sc.color];
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 12.5, 0, Math.PI * 2);
+                        ctx.fillStyle = cInfo.fill;
+                        ctx.fill();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+            ctx.restore();
+
+            // White Forward Direction Arrow on Front Deck
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(46, 0);
+            ctx.lineTo(34, -10);
+            ctx.lineTo(34, 10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Front 5-Channel Line Sensor Bar
+            const frontX = r.length / 2 - 14;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(frontX - 7, -82, 14, 164);
+
+            const offsets = [-70, -35, 0, 35, 70];
+            offsets.forEach((lat, idx) => {
+                ctx.beginPath();
+                ctx.arc(frontX, lat, 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = r.sensors[idx] ? '#ef4444' : '#64748b';
+                ctx.fill();
+            });
+
+            // Lateral Sliding Linear Rail Across Robot Front (รางสไลด์แขนกลเลื่อนซ้าย-ขวา)
+            const railX = r.length / 2 - 2;
+            ctx.fillStyle = '#cbd5e1';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(railX - 5, -84, 10, 168, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Linear Rail Center & Tick Marks
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            [-60, 0, 60].forEach(tickY => {
+                ctx.beginPath();
+                ctx.moveTo(railX - 4, tickY);
+                ctx.lineTo(railX + 4, tickY);
+                ctx.stroke();
+            });
+
+            // Sliding Carriage & Articulated Gripper Claws (translated along Y by armSlideOffset!)
+            ctx.save();
+            ctx.translate(0, r.armSlideOffset);
+
+            // Front Object Color Sensor Indicator on Sliding Carriage
+            if (r.detectedColor && COLORS[r.detectedColor]) {
+                ctx.beginPath();
+                ctx.arc(r.length / 2 + 16, 0, 10, 0, Math.PI * 2);
+                ctx.fillStyle = COLORS[r.detectedColor].fill;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+            }
+
+            // Sliding Lift Mast Carriage (50=Green, 100=Yellow, 150=Red)
+            ctx.fillStyle = r.liftHeight >= 140 ? '#dc2626' : (r.liftHeight >= 90 ? '#facc15' : '#10b981');
+            ctx.fillRect(r.length / 2 - 14, -22, 20, 44);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(r.length / 2 - 14, -22, 20, 44);
+
+            // Animated Articulated Mechanical Gripper Claws on Sliding Carriage
+            const armExtend = 42;
+            const clawSpread = 52 - r.gripperAnim * 27;
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(r.length / 2 + 4, -24);
+            ctx.lineTo(r.length / 2 + 4 + armExtend * 0.65, -clawSpread);
+            ctx.lineTo(r.length / 2 + 4 + armExtend, -clawSpread + 6);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(r.length / 2 + 4, 24);
+            ctx.lineTo(r.length / 2 + 4 + armExtend * 0.65, clawSpread);
+            ctx.lineTo(r.length / 2 + 4 + armExtend, clawSpread - 6);
+            ctx.stroke();
+
+            ctx.restore();
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // INTERACTIVE MOUSE & KEYBOARD CONTROLS
+        // ============================================================================
+        canvas.addEventListener('mousedown', e => {
+            const rect = canvas.getBoundingClientRect();
+            const pt = screenToField(e.clientX - rect.left, e.clientY - rect.top);
+
+            if (!state.running) {
+                for (let i = state.cans.length - 1; i >= 0; i--) {
+                    const c = state.cans[i];
+                    if (c.status === 'stored' || c.status === 'held') continue;
+                    if (Math.hypot(pt.x - c.x, pt.y - c.y) <= c.radius + 20) {
+                        draggingCan = c;
+                        canvas.style.cursor = 'grabbing';
+                        return;
+                    }
+                }
+            }
+
+            isPanning = true;
+            panStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+        });
+
+        window.addEventListener('mousemove', e => {
+            if (draggingCan) {
+                const rect = canvas.getBoundingClientRect();
+                const pt = screenToField(e.clientX - rect.left, e.clientY - rect.top);
+                draggingCan.x = Math.max(30, Math.min(FIELD_W - 30, pt.x));
+                draggingCan.y = Math.max(30, Math.min(FIELD_H - 30, pt.y));
+                draggingCan.status = 'pickup';
+                draggingCan.z = 50;
+                updateScoreboard();
+                return;
+            }
+            if (isPanning) {
+                state.panX = e.clientX - panStart.x;
+                state.panY = e.clientY - panStart.y;
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            draggingCan = null;
+            isPanning = false;
+            canvas.style.cursor = 'grab';
+        });
+
+        window.addEventListener('keydown', e => {
+            if (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
+            const r = state.robot;
+            const step = 25;
+            const rot = (15 * Math.PI) / 180;
+
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                r.x += Math.cos(r.angle) * step;
+                r.y += Math.sin(r.angle) * step;
+                evaluateSensorsAndRules(0.1);
+                updateTelemetryUI();
+                updateScoreboard();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                r.x -= Math.cos(r.angle) * step;
+                r.y -= Math.sin(r.angle) * step;
+                evaluateSensorsAndRules(0.1);
+                updateTelemetryUI();
+                updateScoreboard();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                r.angle -= rot;
+                evaluateSensorsAndRules(0.1);
+                updateTelemetryUI();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                r.angle += rot;
+                evaluateSensorsAndRules(0.1);
+                updateTelemetryUI();
+            }
+        });
+
+        // ============================================================================
+        // MAIN ANIMATION LOOP
+        // ============================================================================
+        function mainLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const rawDt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            updatePhysics(rawDt);
+            renderField();
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            initCans(false);
+            loadSelectedPreset();
+            evaluateSensorsAndRules(0);
+            updateTelemetryUI();
+            updateScoreboard();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
